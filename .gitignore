@@ -5,8 +5,13 @@
 **/TestResults/
 out/
 build/
-vscode/
 cmake-build*/
+# расширение VS Code (T-511-S0) — ИСХОДНИКИ, а не артефакт: buildRelease.sh/.ps1 пакуют .vsix
+# без сети из готового vscode/ai2p/out (pack-vsix.*). До T-864-S0 здесь стояло «vscode/», и на
+# S1/S2 после git pull шаг 4a падал «vscode/pack-vsix.sh: No such file or directory» (выпуск 1.217)
+!vscode/ai2p/out/
+vscode/ai2p/node_modules/
+*.vsix
 
 # --- release output: builds/<OS>/release|releasefull and builds/packages (T-243, T-285) ---
 builds/
@@ -15,6 +20,7 @@ builds/
 .vs/
 .idea/
 *.user
+vscode/
 
 # --- runtime data: never in git ---
 data/

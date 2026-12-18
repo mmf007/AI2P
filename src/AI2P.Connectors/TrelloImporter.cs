@@ -17,7 +17,7 @@ namespace AI2P.Connectors;
 /// текущего проекта; защита от дублей — external_ref = «trello:&lt;cardId&gt;»:
 /// по чекбоксам добавляются новые и/или обновляются существующие.
 /// </summary>
-public sealed class TrelloImporter
+public sealed partial class TrelloImporter
 {
     private const string BaseUrl = "https://api.trello.com/1";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(60) };

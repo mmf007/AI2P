@@ -167,8 +167,16 @@
                                 </MudTooltip>
                             </MudStack>
                             <MudDatePicker @bind-Date="_dueDate" Label="@L["task.dueDate"]" Clearable="true" />
-                            <MudNumericField T="double?" @bind-Value="_task.PlannedHours"
-                                             Label="@L["task.plannedHours"]" Min="0" Step="0.5" Clearable="true" />
+                            @* самооценка (T-968-S0): флажок справа от длительности — исполнитель
+                               перед работой сам оценит время и заполнит поле *@
+                            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                                <MudNumericField T="double?" @bind-Value="_task.PlannedHours" Class="flex-grow-1"
+                                                 Label="@L["task.plannedHours"]" Min="0" Step="0.5" Clearable="true" />
+                                <MudTooltip Text="@L["task.selfEstimate.hint"]">
+                                    <MudCheckBox T="bool" @bind-Value="_selfEstimate" Label="@L["task.selfEstimate"]"
+                                                 data-task-selfestimate="1" />
+                                </MudTooltip>
+                            </MudStack>
                             @* смена проекта перечитывает кандидатов в блокирующие (T-248):
                                они берутся из ПРОЕКТА задачи, а проект правится здесь же *@
                             <MudSelect T="string" Value="@_task.ProjectId" ValueChanged="OnProjectChangedAsync"
@@ -454,6 +462,7 @@
     private string _acceptance = "";
     private string? _executorId;
     private string _launchMode = "manual";
+    private bool _selfEstimate = true;   // флажок «самооценка» (T-968-S0), по умолчанию включён
     private DateTime? _dueDate;
     private IReadOnlyCollection<string> _skillIds = [];
     /// <summary>«Могут заменить исполнителя» (T-221) — запасные на случай занятого основного.</summary>
@@ -1062,6 +1071,7 @@
             _tags = src.Tags.ToArray();   // тэги задачи (T-222)
             _dueDate = src.DueDate?.ToLocalTime();
             _launchMode = ReadLaunchMode(src.LaunchJson);
+            _selfEstimate = SelfEstimate.IsOn(src.LaunchJson);   // самооценка (T-968-S0)
             _flow = TaskFlow.Read(src.LaunchJson);   // тип задачи (T-298-S0)
             _runServerId = TaskFlow.RunServer(src.LaunchJson);   // сервер выполнения узла шаблона (T-759-S0)
             // «время ↔ качество» (T-23-S0): у задачи поле может быть не заполнено (её завели
@@ -1104,6 +1114,7 @@
         _task.DueDate = _dueDate?.ToUniversalTime();
         // режим меняется с сохранением прочих полей launch_json (флаги autoSplit и др., ТЗ v1.26)
         _task.LaunchJson = WithLaunchMode(_task.LaunchJson, _launchMode);
+        _task.LaunchJson = SelfEstimate.With(_task.LaunchJson, _selfEstimate);   // T-968-S0
         // тип задачи и его параметры (T-298-S0); ветви условия — только из прямых потомков,
         // проверку повторяет хранилище
         if (_flow.IfTrueTaskId is { } trueId && _flowChildren.All(c => c.Id != trueId))

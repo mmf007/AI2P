@@ -80,6 +80,35 @@
                               HelperText="@L[IsGitHub ? "imports.github.repoHint" : "imports.filterHint"]" />
             }
 
+            @* куда экспортировать задачи AI2P (T-949-S0): у каждого вида свои поля, все
+               необязательные; Figma только читается — экспорта в неё нет *@
+            @if (!IsFigma)
+            {
+                <MudText Typo="Typo.subtitle2" Class="mt-2" data-import-field="export">@L["imports.export.title"]</MudText>
+                @if (IsTrello)
+                {
+                    <MudTextField @bind-Value="_exportBoard" Label="@L["imports.export.board"]"
+                                  data-import-field="exportBoard" HelperText="@L["imports.export.boardHint"]" />
+                    <MudTextField @bind-Value="_exportList" Label="@L["imports.export.list"]"
+                                  data-import-field="exportList" HelperText="@L["imports.export.listHint"]" />
+                }
+                @if (IsGitHub)
+                {
+                    <MudTextField @bind-Value="_exportRepo" Label="@L["imports.export.repo"]" Placeholder="owner/repo"
+                                  data-import-field="exportRepo" HelperText="@L["imports.export.repoHint"]" />
+                }
+                @if (IsHtml)
+                {
+                    <MudTextField @bind-Value="_exportDir" Label="@L["imports.export.dir"]"
+                                  data-import-field="exportDir" HelperText="@L["imports.export.dirHint"]" />
+                }
+                else
+                {
+                    <MudTextField @bind-Value="_exportMember" Label="@L["imports.export.member"]"
+                                  data-import-field="exportMember" HelperText="@L["imports.export.memberHint"]" />
+                }
+            }
+
             @* ключ API и токен (ТЗ v1.65): значения вводятся здесь, а не в secrets.json.
                Кнопки работают у СОХРАНЁННОЙ записи — как ключ у модели: значение кладётся
                сразу, поэтому знать, какому источнику оно принадлежит, нужно до ввода *@
@@ -186,6 +215,12 @@
     private string _host = "";
     private string _project = "";
     private string _labels = "";
+    // поля экспорта (T-949-S0): ключи params_json — TaskExport.* в AI2P.Connectors
+    private string _exportBoard = "";
+    private string _exportList = "";
+    private string _exportRepo = "";
+    private string _exportMember = "";
+    private string _exportDir = "";
     private string _keyRef = "";
     private string _tokenRef = "";
     private ImportKeyStatusDto? _keys;
@@ -259,6 +294,11 @@
             _host = (string?)_params["host"] ?? "";
             _project = (string?)_params["project"] ?? "";
             _labels = (string?)_params["labels"] ?? "";
+            _exportBoard = (string?)_params["exportBoard"] ?? "";
+            _exportList = (string?)_params["exportList"] ?? "";
+            _exportRepo = (string?)_params["exportRepo"] ?? "";
+            _exportMember = (string?)_params["exportMember"] ?? "";
+            _exportDir = (string?)_params["exportDir"] ?? "";
             // ссылки на секреты (ТЗ v1.65) у существующей записи НЕ переписываем: значение
             // уже лежит по этому адресу. Ссылок нет — запись заведена до v1.65, у неё они
             // общие; ровно так же их подставляет сервер (TrelloImporter.SourceParams)
@@ -390,6 +430,24 @@
         {
             _params["login"] = _login.Trim();
             _params["filter"] = _filter.Trim();
+        }
+        // поля экспорта (T-949-S0) — свои у каждого вида, чужие остаются как есть
+        if (IsTrello)
+        {
+            _params["exportBoard"] = _exportBoard.Trim();
+            _params["exportList"] = _exportList.Trim();
+        }
+        if (IsGitHub)
+        {
+            _params["exportRepo"] = _exportRepo.Trim();
+        }
+        if (IsHtml)
+        {
+            _params["exportDir"] = _exportDir.Trim();
+        }
+        else if (!IsFigma)
+        {
+            _params["exportMember"] = _exportMember.Trim();
         }
         // ключа у источника с одним токеном нет — и ссылки на него в параметрах быть не должно
         if (NeedsKey)

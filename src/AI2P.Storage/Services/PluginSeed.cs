@@ -57,7 +57,7 @@ public static class PluginSeed
     /// <summary>Встроенные манифесты. Порядок безразличен — файлы независимы.</summary>
     public static IReadOnlyList<string> All =>
         [ShotcutJson, FfmpegJson, ResolveJson, BlenderJson, OpenShotJson, TrainerMusubiJson, VsCodeJson,
-            WixJson, DevToJson];
+            WixJson, DevToJson, DinoV2Json];
 
     /// <summary>Код плагина «dev.to» (T-826-S0): публикация статей через Forem API.</summary>
     public const string DevToCode = "publish.devto";
@@ -1838,6 +1838,179 @@ public static class PluginSeed
                          "--output_dir", "{work}", "--output_name", "{outputName}",
                          "--seed", "42"]
               }
+            ]
+          }
+        }
+        """;
+
+    /// <summary>Код плагина «DINOv2» (T-983-S0): локальный вызов семейства DINOv2 (Meta).</summary>
+    public const string DinoV2Code = "model.dinov2";
+
+    /// <summary>
+    /// ПРОГРАММА ВЫЧИСЛЕНИЯ ПРИЗНАКОВ DINOv2 (T-983-S0) — подаётся питону ключом <c>-c</c>
+    /// прямо из манифеста: отдельного файла скрипта, который пришлось бы ставить и обновлять,
+    /// нет. Аргументы: id модели HuggingFace, вход (файл или папка картинок), файл результата
+    /// JSON, устройство (auto|cuda|cpu). Результат: вектор CLS и среднее по патчам у каждой
+    /// картинки плюс матрица косинусной близости CLS между всеми картинками.
+    ///
+    /// <para>В ТЕКСТЕ НЕТ НИ ОДНОЙ ФИГУРНОЙ СКОБКИ — и это не стиль, а требование:
+    /// <c>ConvertLine.Build</c> считает аргумент с «{» и «}» нераскрытым плейсхолдером и
+    /// отказывает в запуске. Поэтому dict(...) вместо литералов и никаких f-строк.</para>
+    /// </summary>
+    public const string DinoV2Script = """
+        import sys, os, json, glob
+        import torch
+        from PIL import Image
+        from transformers import AutoImageProcessor, AutoModel
+        mid, src, out, want = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+        if not src:
+            sys.exit('DINOv2: no input. Put the line  in: <file or folder of the project>  into the task description')
+        ext = ('.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tif', '.tiff')
+        if os.path.isdir(src):
+            files = sorted(p for p in glob.glob(os.path.join(src, '**', '*'), recursive=True) if p.lower().endswith(ext))
+        else:
+            files = [src]
+        if not files:
+            sys.exit('DINOv2: no images in ' + src)
+        dev = 'cuda' if want in ('auto', 'cuda') and torch.cuda.is_available() else 'cpu'
+        print('DINOv2', mid, 'device', dev, 'images', len(files))
+        proc = AutoImageProcessor.from_pretrained(mid)
+        model = AutoModel.from_pretrained(mid).to(dev).eval()
+        items, vecs = [], []
+        with torch.no_grad():
+            for p in files:
+                x = proc(images=Image.open(p).convert('RGB'), return_tensors='pt').to(dev)
+                h = model(**x).last_hidden_state[0].float()
+                cls, mean = h[0], h[1:].mean(0)
+                vecs.append(torch.nn.functional.normalize(cls, dim=0))
+                items.append(dict(file=p, cls=cls.cpu().tolist(), patchMean=mean.cpu().tolist()))
+                print('ok', p)
+        m = torch.stack(vecs)
+        sim = [[round(v, 4) for v in row] for row in (m @ m.T).cpu().tolist()]
+        res = dict(model=mid, device=dev, dim=len(items[0]['cls']), files=[i['file'] for i in items], cosine=sim, images=items)
+        with open(out, 'w', encoding='utf-8') as f:
+            json.dump(res, f, ensure_ascii=False)
+        print('saved', out)
+        """;
+
+    /// <summary>
+    /// ПЛАГИН «DINOv2» (T-983-S0) — локальный вызов четырёх моделей семейства DINOv2 (Meta,
+    /// Apache-2.0): ViT-S/14, ViT-B/14, ViT-L/14, ViT-g/14. Это кодировщик изображений, а не
+    /// генератор: на выходе векторы признаков (поиск похожих картинок, кластеризация, сверка
+    /// кадров с эталоном). Ни ComfyUI (у ядра нет узла, который сохранял бы признаки), ни
+    /// OpenAI-совместимый сервер (картинок он не принимает) для этого не годятся, поэтому
+    /// вызов сделан исполнителем «авто ПО»: по операции на модель, программа — Python с
+    /// torch и transformers из пакета <c>dinov2-python</c> справочника пакетов. Веса
+    /// transformers скачивает сам при первом вызове в кэш HuggingFace (~88 МБ … ~4,5 ГБ).
+    /// </summary>
+    public static readonly string DinoV2Json = DinoV2JsonTemplate.Replace("\"@SCRIPT@\"",
+        "\"" + JsonEncodedText.Encode(DinoV2Script.Replace("\r\n", "\n")) + "\"");
+
+    private const string DinoV2JsonTemplate = """
+        {
+          "code": "model.dinov2",
+          "kind": "gateway",
+          "version": 1,
+          "name": "DINOv2 (Meta)",
+          "description": {
+            "ru": "Локальный вызов семейства моделей DINOv2 (Meta, Apache-2.0): ViT-S/14, ViT-B/14, ViT-L/14 и ViT-g/14. Это кодировщик изображений: по картинке или папке картинок проекта он считает векторы признаков (CLS и среднее по патчам) и матрицу близости картинок между собой — для поиска похожих кадров, кластеризации и сверки с эталоном. Выполняется задачей исполнителем «авто ПО»; результат — файл JSON в артефактах задачи.",
+            "en": "Local call of the DINOv2 model family (Meta, Apache-2.0): ViT-S/14, ViT-B/14, ViT-L/14 and ViT-g/14. It is an image encoder: for a project image or a folder of images it computes feature vectors (CLS and patch mean) and a similarity matrix of the images — for finding similar frames, clustering and matching against a reference. Runs as a task performed by the software executor; the result is a JSON file in the task artifacts.",
+            "es": "Llamada local de la familia de modelos DINOv2 (Meta, Apache-2.0): ViT-S/14, ViT-B/14, ViT-L/14 y ViT-g/14. Es un codificador de imagenes: para una imagen o carpeta del proyecto calcula vectores de caracteristicas (CLS y media de parches) y una matriz de similitud entre las imagenes. Se ejecuta como tarea con el ejecutor «software»; el resultado es un archivo JSON en los artefactos de la tarea.",
+            "pt": "Chamada local da familia de modelos DINOv2 (Meta, Apache-2.0): ViT-S/14, ViT-B/14, ViT-L/14 e ViT-g/14. E um codificador de imagens: para uma imagem ou pasta do projeto calcula vetores de caracteristicas (CLS e media dos patches) e uma matriz de similaridade entre as imagens. Roda como tarefa com o executor «software»; o resultado e um arquivo JSON nos artefatos da tarefa.",
+            "zh-cn": "本地调用 DINOv2 模型家族（Meta，Apache-2.0）：ViT-S/14、ViT-B/14、ViT-L/14、ViT-g/14。这是图像编码器：对项目中的一张图片或一个图片文件夹计算特征向量（CLS 与 patch 均值）以及图片之间的相似度矩阵，用于查找相似画面、聚类和与参考图比对。由「自动软件」执行者以任务方式运行，结果是任务产物中的 JSON 文件。"
+          },
+
+          "software": {
+            "id": "python",
+            "name": "Python + torch + transformers",
+            "package": "dinov2-python",
+            "required": true,
+            "pathKey": "dinov2PythonPath",
+            "hint": {
+              "ru": "Нажмите «Установить» — скачается сборка Python 3.12, и установка сама поставит в неё torch (CUDA 12.4), transformers и Pillow (около 3 ГБ). Либо укажите путь к python.exe окружения, где эти библиотеки уже стоят. Системный Python без torch не подходит, поэтому в PATH программа не ищется.",
+              "en": "Press Install: a Python 3.12 build is downloaded and the install puts torch (CUDA 12.4), transformers and Pillow into it (about 3 GB). Or point to the python executable of an environment that already has these libraries. A system Python without torch does not work, so the program is not looked up in PATH.",
+              "es": "Pulse Instalar: se descarga Python 3.12 y la instalacion le anade torch (CUDA 12.4), transformers y Pillow (unos 3 GB). O indique el python de un entorno que ya tenga esas bibliotecas.",
+              "pt": "Clique em Instalar: o Python 3.12 e baixado e a instalacao adiciona torch (CUDA 12.4), transformers e Pillow (cerca de 3 GB). Ou informe o python de um ambiente que ja tenha essas bibliotecas.",
+              "zh-cn": "点击「安装」：自动下载 Python 3.12，并在其中装好 torch（CUDA 12.4）、transformers 和 Pillow（约 3 GB）。也可以指定已装好这些库的环境中的 python。没有 torch 的系统 Python 不可用，因此不在 PATH 中查找。"
+            }
+          },
+
+          "actions": [
+            {
+              "code": "AI2P.Plugins.DinoV2.Small",
+              "tool": "dinov2_small_embed",
+              "op": "dinov2.small",
+              "needsSoftware": true,
+              "title": { "ru": "DINOv2 ViT-S/14: признаки изображений", "en": "DINOv2 ViT-S/14: image features", "es": "DINOv2 ViT-S/14: caracteristicas de imagen", "pt": "DINOv2 ViT-S/14: caracteristicas de imagem", "zh-cn": "DINOv2 ViT-S/14：图像特征" },
+              "description": {
+                "ru": "Малая модель facebook/dinov2-small: 21 млн параметров, вектор 384, веса ~88 МБ. Быстрая, идёт и на процессоре.",
+                "en": "The small model facebook/dinov2-small: 21M parameters, 384-d vector, ~88 MB of weights. Fast, runs on a CPU too.",
+                "es": "Modelo pequeno facebook/dinov2-small: 21 M de parametros, vector de 384, pesos ~88 MB. Rapido, funciona tambien en CPU.",
+                "pt": "Modelo pequeno facebook/dinov2-small: 21 M de parametros, vetor de 384, pesos ~88 MB. Rapido, roda tambem em CPU.",
+                "zh-cn": "小模型 facebook/dinov2-small：2100 万参数，384 维向量，权重约 88 MB。速度快，CPU 也能运行。"
+              }
+            },
+            {
+              "code": "AI2P.Plugins.DinoV2.Base",
+              "tool": "dinov2_base_embed",
+              "op": "dinov2.base",
+              "needsSoftware": true,
+              "title": { "ru": "DINOv2 ViT-B/14: признаки изображений", "en": "DINOv2 ViT-B/14: image features", "es": "DINOv2 ViT-B/14: caracteristicas de imagen", "pt": "DINOv2 ViT-B/14: caracteristicas de imagem", "zh-cn": "DINOv2 ViT-B/14：图像特征" },
+              "description": {
+                "ru": "Базовая модель facebook/dinov2-base: 86 млн параметров, вектор 768, веса ~346 МБ.",
+                "en": "The base model facebook/dinov2-base: 86M parameters, 768-d vector, ~346 MB of weights.",
+                "es": "Modelo base facebook/dinov2-base: 86 M de parametros, vector de 768, pesos ~346 MB.",
+                "pt": "Modelo base facebook/dinov2-base: 86 M de parametros, vetor de 768, pesos ~346 MB.",
+                "zh-cn": "基础模型 facebook/dinov2-base：8600 万参数，768 维向量，权重约 346 MB。"
+              }
+            },
+            {
+              "code": "AI2P.Plugins.DinoV2.Large",
+              "tool": "dinov2_large_embed",
+              "op": "dinov2.large",
+              "needsSoftware": true,
+              "title": { "ru": "DINOv2 ViT-L/14: признаки изображений", "en": "DINOv2 ViT-L/14: image features", "es": "DINOv2 ViT-L/14: caracteristicas de imagen", "pt": "DINOv2 ViT-L/14: caracteristicas de imagem", "zh-cn": "DINOv2 ViT-L/14：图像特征" },
+              "description": {
+                "ru": "Большая модель facebook/dinov2-large: 300 млн параметров, вектор 1024, веса ~1,2 ГБ. Лучше считать на видеокарте.",
+                "en": "The large model facebook/dinov2-large: 300M parameters, 1024-d vector, ~1.2 GB of weights. Best run on a GPU.",
+                "es": "Modelo grande facebook/dinov2-large: 300 M de parametros, vector de 1024, pesos ~1,2 GB. Mejor en GPU.",
+                "pt": "Modelo grande facebook/dinov2-large: 300 M de parametros, vetor de 1024, pesos ~1,2 GB. Melhor em GPU.",
+                "zh-cn": "大模型 facebook/dinov2-large：3 亿参数，1024 维向量，权重约 1.2 GB。建议用显卡运行。"
+              }
+            },
+            {
+              "code": "AI2P.Plugins.DinoV2.Giant",
+              "tool": "dinov2_giant_embed",
+              "op": "dinov2.giant",
+              "needsSoftware": true,
+              "title": { "ru": "DINOv2 ViT-g/14: признаки изображений", "en": "DINOv2 ViT-g/14: image features", "es": "DINOv2 ViT-g/14: caracteristicas de imagen", "pt": "DINOv2 ViT-g/14: caracteristicas de imagem", "zh-cn": "DINOv2 ViT-g/14：图像特征" },
+              "description": {
+                "ru": "Гигантская модель facebook/dinov2-giant: 1,1 млрд параметров, вектор 1536, веса ~4,5 ГБ. Нужна видеокарта с 8 ГБ памяти и больше.",
+                "en": "The giant model facebook/dinov2-giant: 1.1B parameters, 1536-d vector, ~4.5 GB of weights. Needs a GPU with 8 GB of memory or more.",
+                "es": "Modelo gigante facebook/dinov2-giant: 1100 M de parametros, vector de 1536, pesos ~4,5 GB. Necesita una GPU de 8 GB o mas.",
+                "pt": "Modelo gigante facebook/dinov2-giant: 1,1 B de parametros, vetor de 1536, pesos ~4,5 GB. Precisa de GPU com 8 GB ou mais.",
+                "zh-cn": "巨型模型 facebook/dinov2-giant：11 亿参数，1536 维向量，权重约 4.5 GB。需要 8 GB 及以上显存的显卡。"
+              }
+            }
+          ],
+
+          "settings": [
+            { "key": "device", "type": "choice", "default": "auto", "choices": ["auto", "cuda", "cpu"],
+              "title": { "ru": "Устройство счёта", "en": "Compute device", "es": "Dispositivo de calculo", "pt": "Dispositivo de calculo", "zh-cn": "计算设备" } }
+          ],
+
+          "run": {
+            "idleTimeoutSec": 1800,
+            "timeoutSec": 14400,
+            "ops": [
+              { "op": "dinov2.small", "outName": "dinov2-small", "outExt": ".json",
+                "args": ["-c", "@SCRIPT@", "facebook/dinov2-small", "{in}", "{out}", "{device}"] },
+              { "op": "dinov2.base", "outName": "dinov2-base", "outExt": ".json",
+                "args": ["-c", "@SCRIPT@", "facebook/dinov2-base", "{in}", "{out}", "{device}"] },
+              { "op": "dinov2.large", "outName": "dinov2-large", "outExt": ".json",
+                "args": ["-c", "@SCRIPT@", "facebook/dinov2-large", "{in}", "{out}", "{device}"] },
+              { "op": "dinov2.giant", "outName": "dinov2-giant", "outExt": ".json", "singleInstance": true,
+                "args": ["-c", "@SCRIPT@", "facebook/dinov2-giant", "{in}", "{out}", "{device}"] }
             ]
           }
         }

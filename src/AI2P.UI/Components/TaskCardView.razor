@@ -30,6 +30,11 @@
         <MudText Typo="Typo.caption" Class="mud-text-secondary">
             @L["task.start.autoChildren.hint"]
         </MudText>
+        @* новая оценка времени у повторного пуска (T-969-S0): важнее флажка в задаче *@
+        <MudCheckBox T="bool" @bind-Value="_startEstimate" Dense="true" Class="mt-2"
+                     Color="Color.Primary" Label="@L["task.start.estimate"]"
+                     data-task-start-estimate="1" />
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">@L["task.start.estimate.hint"]</MudText>
     </MessageContent>
 </MudMessageBox>
 @* переспрос перед запуском всей иерархии (T-159): за одной кнопкой уходит в работу
@@ -52,6 +57,10 @@
         <MudText Typo="Typo.caption" Class="mud-text-secondary">
             @L["task.startHierarchy.withNeedsFix.hint"]
         </MudText>
+        <MudCheckBox T="bool" @bind-Value="_hierarchyEstimate" Dense="true" Class="mt-2"
+                     Color="Color.Primary" Label="@L["task.start.estimate"]"
+                     data-task-hierarchy-estimate="1" />
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">@L["task.start.estimate.hint"]</MudText>
     </MessageContent>
 </MudMessageBox>
 @* переспрос кнопки «выключить автозапуск» (T-54-S0): выключение закрывает ВСЕ
@@ -387,6 +396,15 @@ else
             <MudIconButton Icon="@Icons.Material.Filled.Link" OnClick="@(() => ShowLinkAsync())"
                            data-task-link="1" />
         </MudTooltip>
+        @* ЭКСПОРТ во внешнюю систему (T-956-S0): как пункт меню списка (T-949-S0) — только у
+           задачи без ссылки импорта; у импортированной есть «обновить из источника» *@
+        @if (!State.InArchive && !task.IsTemplate && string.IsNullOrWhiteSpace(task.ImportUrl))
+        {
+            <MudTooltip Text="@L["task.export.menu"]">
+                <MudIconButton Icon="@Icons.Material.Filled.IosShare" Disabled="@(!CanEditTask)"
+                               OnClick="ExportAsync" data-task-export="1" />
+            </MudTooltip>
+        }
         @* удалить — правее всех, но до «обновить» (T-492-S0); в архиве её нет (T-45-S0) *@
         @if (!State.InArchive)
         {
@@ -1072,6 +1090,50 @@ else
 
         @* История — в самом конце (todo17) *@
         <MudTabPanel Text="@L["task.card.history"]">
+            @* ДВА ПРЕДСТАВЛЕНИЯ ИСТОРИИ (T-973-S0): журнал событий и хронология запусков —
+               журнал пусков и пауз, по которому рисуется прогресс-бар (TaskRuns, T-969-S0) *@
+            <MudToggleGroup T="bool" @bind-Value="_historyRuns" Color="Color.Primary" Size="Size.Small"
+                            CheckMark="true" Class="mb-2" Style="max-width: 420px;" data-history-view="">
+                <MudToggleItem Value="@false">@L["history.view.log"]</MudToggleItem>
+                <MudToggleItem Value="@true">@L["history.view.runs"]</MudToggleItem>
+            </MudToggleGroup>
+            @if (_historyRuns)
+            {
+                var runs = TaskRuns.Read(task.LaunchJson);
+                var now = DateTime.UtcNow;
+                <MudSimpleTable Dense="true" data-history-runs="">
+                    <thead>
+                        <tr>
+                            <th>@L["history.runs.start"]</th>
+                            <th>@L["history.runs.end"]</th>
+                            <th>@L["history.runs.executor"]</th>
+                            <th>@L["history.runs.plan"]</th>
+                            <th>@L["history.runs.fact"]</th>
+                            <th>@L["history.runs.kind"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (runs.Count == 0)
+                        {
+                            <tr><td colspan="6">@L["history.runs.empty"]</td></tr>
+                        }
+                        @foreach (var run in runs)
+                        {
+                            var work = run.Kind != TaskRuns.Pause;
+                            <tr>
+                                <td>@run.Start.ToLocalTime().ToString("g")</td>
+                                <td>@(run.End is { } end ? end.ToLocalTime().ToString("g") : "…")</td>
+                                <td>@Nick(RunExecutor(run))</td>
+                                <td>@(work ? RunClock(run.PlannedHours > 0 ? run.PlannedHours : task.PlannedHours ?? 0) : "")</td>
+                                <td>@RunClock(run.Hours(now))</td>
+                                <td>@(work ? L["history.runs.work"] : L["history.runs.pause"])</td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            }
+            else
+            {
             <MudSimpleTable Dense="true">
                 <thead>
                     <tr>
@@ -1093,6 +1155,7 @@ else
                     }
                 </tbody>
             </MudSimpleTable>
+            }
         </MudTabPanel>
     </MudTabs>
 }
@@ -1128,6 +1191,9 @@ else
     /// <summary>Галочка переспроса «запускать и задачи в доработке» (T-210): спрашивается
     /// заново при каждом нажатии кнопки — как и первая.</summary>
     private bool _hierarchyWithNeedsFix;
+    /// <summary>Галочки «оценить время» окон запуска (T-969-S0), по умолчанию включены.</summary>
+    private bool _startEstimate = true;
+    private bool _hierarchyEstimate = true;
     private TaskDetailsDto? _details;
     private List<EventRecord> _events = [];
     /// <summary>Вкладка шаблона «Статистика» (ТЗ п. 2.11, todo32); опыт ведёт ExperienceTab.</summary>
@@ -1396,6 +1462,32 @@ else
 
     private string Nick(string? executorId) =>
         executorId is null ? "" : State.Executors.FirstOrDefault(e => e.Id == executorId)?.Nick ?? executorId;
+
+    /// <summary>Вкладка «История» показывает хронологию запусков, а не журнал (T-973-S0).</summary>
+    private bool _historyRuns;
+
+    /// <summary>Исполнитель отрезка хронологии (T-973-S0): записанный в отрезке, а у отрезков,
+    /// записанных до T-973-S0, — исполнитель задания, начатого внутри отрезка (иначе — назначенный).</summary>
+    private string RunExecutor(TaskRun run)
+    {
+        if (run.Executor.Length > 0)
+        {
+            return run.Executor;
+        }
+        var end = run.End ?? DateTime.MaxValue;
+        var job = _details?.Jobs
+            .Where(j => (j.StartedAt ?? j.CreatedAt) is var s && s >= run.Start.AddMinutes(-1) && s <= end)
+            .OrderBy(j => j.StartedAt ?? j.CreatedAt)
+            .LastOrDefault();
+        return job?.ExecutorId ?? _details?.Task.ExecutorIds.FirstOrDefault() ?? "";
+    }
+
+    /// <summary>Часы как «Ч:ММ» (хронология запусков, T-973-S0).</summary>
+    private static string RunClock(double hours)
+    {
+        var minutes = (int)Math.Round(Math.Max(hours, 0) * 60);
+        return $"{minutes / 60}:{minutes % 60:00}";
+    }
 
     /// <summary>Автор сообщения чата (T-152): обычно ник исполнителя, а у перенесённого
     /// импортом обсуждения — имя автора во внешней системе («trello:&lt;логин&gt;»).</summary>
@@ -1728,11 +1820,13 @@ else
             // ответ уходит вместе с запуском и решает судьбу подзадач, которые агент заведёт
             // в ходе работы. Показывается ДО вопроса о лимите: отказ здесь — отказ от запуска
             _startAutoChildren = !AutoStartOff;
+            _startEstimate = true;
             if (await _startBox.ShowAsync() != true)
             {
                 return;
             }
             var autoChildren = _startAutoChildren;
+            await Api.SetSelfEstimateAsync(TaskId, _startEstimate, subtree: false);
             var force = false;
             if (await Api.GetTaskLimitAsync(TaskId) is { IsLow: true } limit)
             {
@@ -1804,6 +1898,7 @@ else
         // запомненная настройка карточки
         _hierarchyWithErrors = false;
         _hierarchyWithNeedsFix = false;
+        _hierarchyEstimate = true;
         var confirmed = await _hierarchyBox.ShowAsync();
         if (confirmed != true)
         {
@@ -1818,6 +1913,7 @@ else
                     _hierarchyWithNeedsFix);
                 return;
             }
+            await Api.SetSelfEstimateAsync(TaskId, _hierarchyEstimate, subtree: true);
             var run = await Api.StartHierarchyAsync(TaskId, _hierarchyWithErrors, _hierarchyWithNeedsFix);
             if (run.Stopped)
             {
@@ -2077,6 +2173,20 @@ else
     /// <summary>Все файлы, на которые есть ссылки в .md задачи и чате (ТЗ v1.28, todo30).
     /// Окно широкое (T-136): в узком колонки «имя» и «описание» не помещались и таблица
     /// уезжала в горизонтальную прокрутку.</summary>
+    /// <summary>Экспорт во внешнюю систему из тулбара карточки (T-956-S0) — то же окно,
+    /// что у пункта контекстного меню списка (T-949-S0); после экспорта карточка перечитывается,
+    /// и у задачи появляется ссылка импорта.</summary>
+    private async Task ExportAsync()
+    {
+        var parameters = new DialogParameters<TaskExportDialog> { { d => d.TaskId, TaskId } };
+        var dialog = await Dialogs.ShowAsync<TaskExportDialog>(L["task.export.title"], parameters,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialog.Result is { Canceled: false })
+        {
+            await ReloadAsync();
+        }
+    }
+
     private Task ShowFilesAsync()
     {
         var parameters = new DialogParameters<TaskFilesDialog> { { d => d.TaskId, TaskId } };

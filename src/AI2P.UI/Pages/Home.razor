@@ -240,7 +240,13 @@
     .ai2p-diagram-code-id { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ai2p-diagram-server { flex: none; font-size: .6rem; font-weight: 500; line-height: 1.1em; padding: 0 5px; border-radius: 999px; background: var(--mud-palette-info); color: var(--mud-palette-info-text); }
     .ai2p-diagram-title { font-size: .72rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ai2p-diagram-state { position: absolute; left: 4px; right: 4px; bottom: 2px; display: flex; gap: 3px; overflow: hidden; white-space: nowrap; }
+    .ai2p-diagram-state { position: absolute; left: 4px; right: 4px; bottom: 11px; display: flex; gap: 3px; overflow: hidden; white-space: nowrap; }
+    /* ПРОГРЕСС-БАР ВРЕМЕНИ (T-969-S0): секция на каждый пуск и паузу, между ними перемычка */
+    .ai2p-diagram-progress { position: absolute; left: 3px; right: 3px; bottom: 3px; height: 6px; display: flex; align-items: center; pointer-events: none; }
+    .ai2p-diagram-run { position: relative; height: 100%; min-width: 2px; border-radius: 2px; overflow: hidden; background: rgba(127,127,127,.22); box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+    .ai2p-diagram-jumper { flex: 0 0 3px; height: 2px; background: rgba(0,0,0,.55); }
+    .ai2p-diagram-run-fill { position: absolute; left: 0; top: 0; bottom: 0; }
+    .ai2p-diagram-plantime { font-size: .6rem; line-height: 1.5; opacity: .85; }
     .ai2p-diagram-state .ai2p-status { font-size: .6rem; padding: 0 3px; }
     /* время работы и причина ожидания (T-312-S0): мелко, как подписи состояний */
     .ai2p-diagram-elapsed, .ai2p-diagram-pause { font-size: .6rem; line-height: 1.5; opacity: .8; }
@@ -256,6 +262,9 @@
     /* круг состояния — третий значок столбика (T-159-S0): он заменяет подписи состояний,
        которые в такую ширину не помещаются; словами их называет подсказка квадрата */
     .ai2p-diagram-statedot { flex: 0 0 auto; border-radius: 50%; margin-bottom: 2px; }
+    /* в узком квадрате кружок стоит НАД прогресс-баром (T-971-S0): бар прижат к низу
+       (bottom 3px, высота 6px), поэтому кружку нужен отступ 3 + 6 + 2 px */
+    .ai2p-diagram-tiny .ai2p-diagram-statedot { margin-bottom: 11px; }
     .ai2p-diagram-grip { position: absolute; top: 0; left: 0; cursor: grab; opacity: .45; touch-action: none; }
     .ai2p-diagram-grip:hover { opacity: .9; }
     .ai2p-diagram-links { position: absolute; top: 0; left: 0; pointer-events: none; }

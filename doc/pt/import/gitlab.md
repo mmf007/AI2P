@@ -177,3 +177,17 @@ dele (o valor em si nunca vai para o log) e o que o GitLab respondeu.
 | Unidade de importação | cartão do quadro | issue do projeto |
 | Anexos | em uma lista à parte no cartão | como links dentro do texto |
 | Chave externa da tarefa | `trello:<id do cartão>` | `gitlab:<servidor>:<projeto>:<número>` |
+
+## Exportar uma tarefa do AI2P (o inverso da importação)
+
+Uma tarefa criada no AI2P (ainda sem link de importação) pode ser criada no sistema externo: o botão **«Exportar…»** na barra da ficha da tarefa ou o item **«Exportar…»** do menu de contexto da tarefa nas listas. Na janela **«Exportar tarefa»** escolhe-se a fonte de importação, e o botão **«Exportar»** cria a tarefa lá fora. O endereço do que foi criado torna-se o link de importação da tarefa — a partir daí ela se comporta como uma tarefa importada: funcionam «atualizar a partir da fonte» e a publicação de resultados de volta. Uma tarefa já ligada a um sistema externo não tem botão de exportação.
+
+Onde colocar a tarefa e a quem atribuí-la definem os campos da seção **«Exportação de tarefas do AI2P»** do formulário da fonte.
+
+### Particularidades do GitLab
+
+- O projeto vem dos campos de importação: **servidor** e **caminho do projeto** (`grupo/projeto`). Com caminho vazio a exportação é recusada.
+- **«Atribuir a»** — nome de usuário do GitLab; um usuário que o servidor não encontrar simplesmente não é atribuído.
+- O token precisa do escopo `api` (leitura e escrita), não apenas `read_api`.
+- O prazo da tarefa vai para o campo `due_date` da issue.
+- As **imagens** do armazenamento do AI2P não são enviadas à issue: o link continua apontando para o servidor AI2P e só abre para quem vê esse servidor.

@@ -325,7 +325,8 @@ public sealed class TaskToolset
                 "skills":      { "type": "array", "items": { "type": "string" } },
                 "priority":    { "type": "integer" },
                 "acceptance":  { "type": "string" },
-                "startAfterMinutes": { "type": "integer" }
+                "startAfterMinutes": { "type": "integer" },
+                "plannedHours": { "type": "number" }
               },
               "required": ["title", "description"]
             }
@@ -364,7 +365,8 @@ public sealed class TaskToolset
                 "altExecutors": { "type": "array", "items": { "type": "string" } },
                 "responsible":  { "type": "string" },
                 "skills":       { "type": "array", "items": { "type": "string" } },
-                "tags":         { "type": "array", "items": { "type": "string" } }
+                "tags":         { "type": "array", "items": { "type": "string" } },
+                "plannedHours": { "type": "number" }
               },
               "required": ["code"]
             }
@@ -1936,6 +1938,12 @@ public sealed class TaskToolset
         subtask = _tasks.Create(subtask, description, acceptance, _actorExecutorId, notify: false);
         // защита от повторного разбиения + флаг autoSplit для оркестратора (идемпотентно)
         _tasks.MarkSplit(_current.Id);
+        // длительность, оценённая создающим агентом (T-968-S0): записывается в задачу, и
+        // флажок «самооценка» снимается — исполнителю переоценивать уже нечего
+        if (PlannedHoursArg(args) is { } plannedHours)
+        {
+            _tasks.SetEstimate(subtask.Id, plannedHours);
+        }
 
         // отложенный старт подзадачи (T-138): проверить результат долгой фоновой работы
         // (прогон тестов, сборка) сразу нельзя — она ещё идёт, а фоновый процесс агента
@@ -2046,9 +2054,22 @@ public sealed class TaskToolset
         {
             return Loc.In(Language, "prompt.tasks.30", code);
         }
+        // ДЛИТЕЛЬНОСТЬ (T-968-S0): plannedHours записывает «Длительность (план)» и снимает
+        // флажок «самооценка». СВОЮ задачу так править можно — ровно так агент сдаёт
+        // самооценку перед работой; остальные поля своей задачи по-прежнему закрыты
+        var hours = PlannedHoursArg(args);
+        if (hours is { } h && args.EnumerateObject().All(p => p.Name is "code" or "plannedHours"))
+        {
+            _tasks.SetEstimate(task.Id, h);
+            return Loc.In(Language, "prompt.estimate.2", task.DisplayId, h.ToString("0.##"));
+        }
         if (string.Equals(task.Id, _current.Id, StringComparison.Ordinal))
         {
             return Loc.In(Language, "prompt.tasks.151");
+        }
+        if (hours is { } other)
+        {
+            _tasks.SetEstimate(task.Id, other);
         }
 
         // исполнитель и ответственный — по нику; пустая строка означает «снять»
@@ -2150,6 +2171,32 @@ public sealed class TaskToolset
             }
         }
         return true;
+    }
+
+    /// <summary>Длительность в часах из аргумента plannedHours (T-968-S0): число или строка
+    /// с точкой/запятой; null — поля нет или оно не положительное.</summary>
+    private static double? PlannedHoursArg(JsonElement args)
+    {
+        if (args.ValueKind != JsonValueKind.Object || !args.TryGetProperty("plannedHours", out var v))
+        {
+            return null;
+        }
+        double value;
+        if (v.ValueKind == JsonValueKind.Number)
+        {
+            value = v.GetDouble();
+        }
+        else if (v.ValueKind == JsonValueKind.String
+                 && double.TryParse(v.GetString()?.Replace(',', '.'), System.Globalization.NumberStyles.Float,
+                     System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+        {
+            value = parsed;
+        }
+        else
+        {
+            return null;
+        }
+        return value > 0 ? value : null;
     }
 
     /// <summary>Список строк из аргументов вызова; null — поля нет вовсе («не трогать»).</summary>

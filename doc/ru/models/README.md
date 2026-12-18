@@ -38,6 +38,7 @@
 * [Gemini-4-Argon](Gemini-4-Argon.md) — Google, через OpenAI-совместимый слой
 * [Gemini-4-Carbon](Gemini-4-Carbon.md) — Google, контекст 1 048 576 токенов, 2,00 $ / 10,00 $ за 1 млн, оценки навыков 91–96
 * [Gemini-4-Hydrogen](Gemini-4-Hydrogen.md) — Google, контекст 1 048 576 токенов, 1,50 $ / 7,50 $ за 1 млн, оценки навыков 88–91
+* [Gemini-4-Neon](Gemini-4-Neon.md) — Google, контекст 1 048 576 токенов, 3,00 $ / 15,00 $ за 1 млн, оценки навыков 89–94
 * [Gemini-Omni-Flash](Gemini-Omni-Flash.md) — текст → видео со звуком, 8 секунд, навыки `video-generate` 91
 * [GigaChat-3.5-Ultra](GigaChat-3.5-Ultra.md) — Сбер, Россия; OpenAI-совместимый
 * [GLM-5.2](GLM-5.2.md) — Z.ai / Zhipu, OpenAI-совместимый
@@ -49,11 +50,15 @@
 * [GPT-6-Sol](GPT-6-Sol.md) — API OpenAI, OpenAI-совместимый
 * [GPT-6.1-Sol](GPT-6.1-Sol.md) — API OpenAI, OpenAI-совместимый
 * [GPT-6.1-Terra](GPT-6.1-Terra.md) — API OpenAI, OpenAI-совместимый
+* [GPT-6.2-Astra](GPT-6.2-Astra.md) — OpenAI, контекст 1 050 000 токенов, 8,00 $ / 40,00 $ за 1 млн, оценки навыков 94–98
+* [GPT-6.2-Sol](GPT-6.2-Sol.md) — OpenAI, контекст 1 050 000 токенов, 2,00 $ / 10,00 $ за 1 млн, оценки навыков 92–97
+* [GPT-6.3-Astra](GPT-6.3-Astra.md) — OpenAI, контекст 1 050 000 токенов, 8,00 $ / 40,00 $ за 1 млн, оценки навыков 94–98
 * [GPT-Image-2.5](GPT-Image-2.5.md) — текст → изображение, счёт по токенам, навыки `image-generate` 97, `image-text` 96, `image-photo` 95, `image-concept` 92
 * [GPT-Image-2](GPT-Image-2.md) — текст → изображение, счёт по токенам, навыки `image-generate` 96, `image-text` 95, `image-photo` 94, `image-concept` 90
 * [Grok-4.6](Grok-4.6.md) — API xAI, OpenAI-совместимый
 * [Grok-4.7](Grok-4.7.md) — API xAI, OpenAI-совместимый
 * [Ideogram-4.5](Ideogram-4.5.md) — текст → изображение, лучший в справочнике набор текста в кадре после Nano Banana, навыки `image-text` 96, `image-generate` 92, `image-concept` 91, `image-photo` 87
+* [Inkling-2-Mini](Inkling-2-Mini.md) — Thinking Machines, контекст 1 048 576 токенов, 0,06 $ / 0,24 $ за 1 млн, оценки навыков 78–83
 * [Inkling-2-Small](Inkling-2-Small.md) — Thinking Machines, контекст 1 048 576 токенов, 0,30 $ / 1,00 $ за 1 млн, оценки навыков 81–86
 * [Inkling-975B](Inkling-975B.md) — Thinking Machines, через шлюз OpenRouter
 * [Kandinsky-6.0-Pro](Kandinsky-6.0-Pro.md) — текст → видео 5 секунд со звуком, навыки `video-generate` 90
@@ -61,6 +66,7 @@
 * [Kimi-K3](Kimi-K3.md) — Moonshot AI, OpenAI-совместимый
 * [Kling-3.0](Kling-3.0.md) — картинка → видео со звуком, до 15 секунд, навыки `video-animate` 93
 * [Ling-3.0-Flash](Ling-3.0-Flash.md) — Ant Group, через шлюз OpenRouter
+* [Ling-3.2-Air](Ling-3.2-Air.md) — Ant Group (inclusionAI), контекст 262 144 токенов, 0,50 $ / 1,00 $ за 1 млн, оценки навыков 77–85
 * [Meshy-7.1](Meshy-7.1.md) — текст → готовая к игре 3D-модель, навыки `3d-generate` 89
 * [Meshy-7](Meshy-7.md) — текст → готовая к игре 3D-модель, навыки `3d-generate` 87
 * [MiniMax-H3-Max](MiniMax-H3-Max.md) — текст → видео до 15 секунд, навыки `video-generate` 92
@@ -111,6 +117,7 @@
 * [Qwen3.5-4B-Local](Qwen3.5-4B-Local.md) — лёгкая работа с текстом и разбор данных, оценки навыков 62–74
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — код и тексты, оценки навыков 75–82
 * [Qwen3.6-35B-A3B-Local](Qwen3.6-35B-A3B-Local.md) — код и тексты, оценки навыков 72–80
+* [Qwen4-35B-A3B-Local](Qwen4-35B-A3B-Local.md) — код и тексты, оценки навыков 78–85
 * [Qwen3.8-27B-Local](Qwen3.8-27B-Local.md) — код и тексты, оценки навыков 80–87
 
 **Локальные медиа-модели (видео, изображения, звук и 3D)**

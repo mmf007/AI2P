@@ -185,3 +185,17 @@ log) e qual resposta o GitHub devolveu.
   isso fica visível no log.
 * É suportado o **github.com**. O GitHub Enterprise, com o endereço de servidor próprio dele, no
   momento não é suportado.
+
+## Exportar uma tarefa do AI2P (o inverso da importação)
+
+Uma tarefa criada no AI2P (ainda sem link de importação) pode ser criada no sistema externo: o botão **«Exportar…»** na barra da ficha da tarefa ou o item **«Exportar…»** do menu de contexto da tarefa nas listas. Na janela **«Exportar tarefa»** escolhe-se a fonte de importação, e o botão **«Exportar»** cria a tarefa lá fora. O endereço do que foi criado torna-se o link de importação da tarefa — a partir daí ela se comporta como uma tarefa importada: funcionam «atualizar a partir da fonte» e a publicação de resultados de volta. Uma tarefa já ligada a um sistema externo não tem botão de exportação.
+
+Onde colocar a tarefa e a quem atribuí-la definem os campos da seção **«Exportação de tarefas do AI2P»** do formulário da fonte.
+
+### Particularidades do GitHub
+
+- **«Repositório para exportação»** — estritamente `dono/repositório`, por ex. `octocat/hello-world` (nem link, nem só o nome). Vazio — o dono e o filtro da importação, se o filtro for o nome de um único repositório.
+- **«Atribuir a»** — login do GitHub; o usuário precisa ter acesso ao repositório, senão o GitHub ignora a atribuição em silêncio.
+- O token precisa de permissão de escrita em issues (`Issues: Read and write` num token de permissões detalhadas).
+- O prazo da tarefa não é enviado — issues do GitHub não têm campo de prazo.
+- As **imagens** do armazenamento do AI2P não são enviadas à issue (o GitHub não tem API para enviar imagens): o link continua apontando para o servidor AI2P e só abre para quem vê esse servidor.

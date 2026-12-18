@@ -180,3 +180,17 @@ the log), and what GitHub answered.
   repository and 1000 comments per issue; running into the limit is visible in the log.
 * **github.com** is supported. GitHub Enterprise with its own server address is not supported
   at the moment.
+
+## Exporting a task from AI2P (the reverse of import)
+
+A task created in AI2P (it has no import link yet) can be created in the external system: the **"Export…"** button in the task card toolbar or the **"Export…"** item of the task context menu in lists. In the **"Export task"** window you pick an import source, and the **"Export"** button creates the task outside. The address of what was created becomes the task's import link — from then on it behaves like an imported task: "refresh from source" and posting results back both work. A task already linked to an external system has no export button.
+
+Where to put the task and whom to assign are set by the fields of the **"Exporting AI2P tasks"** section of the source form.
+
+### GitHub specifics
+
+- **"Repository for export"** — strictly `owner/repository`, e.g. `octocat/hello-world` (not a link and not just a name). Empty — the import owner and filter, if the filter is the name of one repository.
+- **"Assignee"** — a GitHub login; the user must have access to the repository, otherwise GitHub silently skips the assignment.
+- The token needs write access to issues (`Issues: Read and write` for a fine-grained token).
+- The task due date is not sent — GitHub issues have no due date field.
+- **Images** from the AI2P storage are not uploaded to the GitHub issue (GitHub has no API for uploading images): the link stays an AI2P server address and opens only for those who can reach that server.

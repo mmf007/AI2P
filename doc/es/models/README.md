@@ -39,6 +39,7 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [Gemini-4-Argon](Gemini-4-Argon.md) — Google, a través de una capa compatible con OpenAI
 * [Gemini-4-Carbon](Gemini-4-Carbon.md) — Google, contexto de 1 048 576 tokens, 2,00 $ / 10,00 $ por 1 M, puntuaciones 91-96
 * [Gemini-4-Hydrogen](Gemini-4-Hydrogen.md) — Google, contexto de 1 048 576 tokens, 1,50 $ / 7,50 $ por 1 M, puntuaciones 88-91
+* [Gemini-4-Neon](Gemini-4-Neon.md) — Google, contexto de 1 048 576 tokens, 3,00 $ / 15,00 $ por 1 M, puntuaciones 89-94
 * [Gemini-Omni-Flash](Gemini-Omni-Flash.md) — texto → vídeo con sonido, 8 segundos, habilidades `video-generate` 91
 * [GigaChat-3.5-Ultra](GigaChat-3.5-Ultra.md) — Sber, Rusia; compatible con OpenAI
 * [GLM-5.2](GLM-5.2.md) — Z.ai / Zhipu, compatible con OpenAI
@@ -50,11 +51,15 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [GPT-6-Sol](GPT-6-Sol.md) — API de OpenAI, compatible con OpenAI
 * [GPT-6.1-Sol](GPT-6.1-Sol.md) — API de OpenAI, compatible con OpenAI
 * [GPT-6.1-Terra](GPT-6.1-Terra.md) — API de OpenAI, compatible con OpenAI
+* [GPT-6.2-Astra](GPT-6.2-Astra.md) — OpenAI, contexto de 1 050 000 tokens, 8,00 $ / 40,00 $ por 1 M, puntuaciones 94-98
+* [GPT-6.2-Sol](GPT-6.2-Sol.md) — OpenAI, contexto de 1 050 000 tokens, 2,00 $ / 10,00 $ por 1 M, puntuaciones 92-97
+* [GPT-6.3-Astra](GPT-6.3-Astra.md) — OpenAI, contexto de 1 050 000 tokens, 8,00 $ / 40,00 $ por 1 M, puntuaciones 94-98
 * [GPT-Image-2.5](GPT-Image-2.5.md) — texto → imagen, cobro por tokens, habilidades `image-generate` 97, `image-text` 96, `image-photo` 95, `image-concept` 92
 * [GPT-Image-2](GPT-Image-2.md) — texto → imagen, cobro por tokens, habilidades `image-generate` 96, `image-text` 95, `image-photo` 94, `image-concept` 90
 * [Grok-4.6](Grok-4.6.md) — API de xAI, compatible con OpenAI
 * [Grok-4.7](Grok-4.7.md) — API de xAI, compatible con OpenAI
 * [Ideogram-4.5](Ideogram-4.5.md) — texto → imagen, la mejor tipografía en cuadro del catálogo después de Nano Banana, habilidades `image-text` 96, `image-generate` 92, `image-concept` 91, `image-photo` 87
+* [Inkling-2-Mini](Inkling-2-Mini.md) — Thinking Machines, contexto de 1 048 576 tokens, 0,06 $ / 0,24 $ por 1 M, puntuaciones 78-83
 * [Inkling-2-Small](Inkling-2-Small.md) — Thinking Machines, contexto de 1 048 576 tokens, 0,30 $ / 1,00 $ por 1 M, puntuaciones 81-86
 * [Inkling-975B](Inkling-975B.md) — Thinking Machines, a través de la pasarela OpenRouter
 * [Kandinsky-6.0-Pro](Kandinsky-6.0-Pro.md) — texto → vídeo de 5 segundos con sonido, habilidades `video-generate` 90
@@ -62,6 +67,7 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [Kimi-K3](Kimi-K3.md) — Moonshot AI, compatible con OpenAI
 * [Kling-3.0](Kling-3.0.md) — imagen → vídeo con sonido, hasta 15 segundos, habilidades `video-animate` 93
 * [Ling-3.0-Flash](Ling-3.0-Flash.md) — Ant Group, a través de la pasarela OpenRouter
+* [Ling-3.2-Air](Ling-3.2-Air.md) — Ant Group (inclusionAI), contexto de 262 144 tokens, 0,50 $ / 1,00 $ por 1 M, puntuaciones 77-85
 * [Meshy-7.1](Meshy-7.1.md) — texto → modelo 3D listo para el juego, habilidades `3d-generate` 89
 * [Meshy-7](Meshy-7.md) — texto → modelo 3D listo para el juego, habilidades `3d-generate` 87
 * [MiniMax-H3-Max](MiniMax-H3-Max.md) — texto → vídeo de hasta 15 segundos, habilidades `video-generate` 92
@@ -112,6 +118,7 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [Qwen3.5-4B-Local](Qwen3.5-4B-Local.md) — trabajo ligero con texto y análisis de datos, puntuaciones 62-74
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — código y textos, puntuaciones de habilidad 75–82
 * [Qwen3.6-35B-A3B-Local](Qwen3.6-35B-A3B-Local.md) — código y textos, puntuaciones de habilidad 72–80
+* [Qwen4-35B-A3B-Local](Qwen4-35B-A3B-Local.md) — código y textos, puntuaciones de habilidad 78–85
 * [Qwen3.8-27B-Local](Qwen3.8-27B-Local.md) — código y textos, puntuaciones de habilidad 80–87
 
 **Modelos de medios locales (vídeo, imágenes, sonido y 3D)**

@@ -54,6 +54,32 @@ public static partial class Md
     [GeneratedRegex("(?<attr>href|src)=\"(?<url>https?://[^\"]*/api/files/[^\"]*)\"")]
     private static partial Regex AbsoluteFileLinkRegex();
 
+    /// <summary>Ссылка на файл ПАПКИ ПРОЕКТА без имени хоста (своя, T-976-S0).</summary>
+    [GeneratedRegex("<a href=\"(?<url>(?!https?://)[^\"]*api/files/project\\?[^\"]*)\"")]
+    private static partial Regex LocalProjectFileLinkRegex();
+
+    /// <summary>
+    /// .md ФАЙЛ ПРОЕКТА — ВО ВСТРОЕННОМ ЧИТАТЕЛЕ (T-976-S0). Браузер показывает Markdown
+    /// голым текстом, поэтому своя ссылка на .md ведёт не на отдачу файла, а на адрес
+    /// приложения «doc/~project/&lt;проект&gt;/&lt;путь&gt;»: его перехватывает роутер, и файл
+    /// открывается закладкой чтения документации в ЭТОЙ же вкладке, без перезагрузки.
+    /// Ссылка со скачиванием (download=true) и сырой файл (raw=true) не трогаются. Чужой
+    /// полный адрес сюда не попадает — его доводит до читателя сам сервер перенаправлением.
+    /// </summary>
+    private static string ToMarkdownReaderLinks(string html) =>
+        html.IndexOf("api/files/project", StringComparison.OrdinalIgnoreCase) < 0
+            ? html
+            : LocalProjectFileLinkRegex().Replace(html, match =>
+            {
+                var url = System.Net.WebUtility.HtmlDecode(match.Groups["url"].Value);
+                if (FileLinks.MarkdownProjectLink(url) is not { } link)
+                {
+                    return match.Value;
+                }
+                var prefix = url[..url.IndexOf("api/files/project", StringComparison.OrdinalIgnoreCase)];
+                return $"<a href=\"{Attr(prefix + FileLinks.ReaderRoute(link.ProjectId, link.Path))}\"";
+            });
+
     /// <summary>Ссылка полным адресом — ещё не размеченная (href идёт первым атрибутом,
     /// как их печатает Markdig): своя она или чужая, решает <see cref="ToNewTabLinks"/>.
     /// Файловые ссылки к этому моменту уже размечены <see cref="FileLinkRegex"/> и сюда
@@ -90,6 +116,7 @@ public static partial class Md
         var html = RestoreImgTags(Markdown.ToHtml(source, Pipeline), images);
         html = LinkifyBareUrls(html);
         html = ToLocalLinks(html, ownBases, peers);
+        html = ToMarkdownReaderLinks(html);
         html = FileLinkRegex().Replace(html, "<a target=\"_blank\" rel=\"noopener\" href=\"${url}\"");
         return ToNewTabLinks(html, ownBases);
     }

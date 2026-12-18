@@ -403,7 +403,7 @@ fi
 if [ "$WHATIF" -eq 1 ]; then
     echo ""
     L scr.inst.37 "--what-if"
-    L scr.inst.38 "$(wc -l < "$PAYLOAD")" "data, logs, secrets.json, secrets, config.json"
+    L scr.inst.38 "$(wc -l < "$PAYLOAD")" "data, logs, secrets.json, secrets, config.json, certs"
     if [ "$HAS_FILES" -eq 1 ]; then
         if [ "$OLD_LISTED" -eq 0 ]; then
             L scr.inst.39 "$INVENTORY"
@@ -426,13 +426,17 @@ for d in $WIPE_DIRS; do
 done
 
 # --force (T-851-S0): программный код установки переписывается ЦЕЛИКОМ — удаляется всё,
-# кроме данных пользователя (data, logs, secrets*, config*.json)
-# только в каталоге, где УЖЕ стоит AI2P (есть version.json): чужой каталог не трогаем
+# кроме данных пользователя (data, logs, secrets*, config*.json, certs и файлы сертификатов)
+# только в каталоге, где УЖЕ стоит AI2P (есть version.json): чужой каталог не трогаем.
+# T-864-S0: certs (кнопка «Создать сертификат», HttpsSelfCert) и свои *.crt/*.key/*.pem/*.pfx
+# рядом с config.json — тоже данные пользователя: на S1 их стёрло обновление 1.217, сервер
+# с https и без сертификата не поднялся, и доступ пришлось восстанавливать руками
 if [ "$FORCE" -eq 1 ] && [ "$HAS_FILES" -eq 1 ] && [ -n "$OLD_VERSION" ]; then
     for p in "$TARGET_DIR"/* "$TARGET_DIR"/.[!.]*; do
         [ -e "$p" ] || continue
         case "$(basename "$p")" in
-            data|logs|secrets|secrets.json|config.json|config.new.json) ;;
+            data|logs|secrets|secrets.json|config.json|config.new.json|certs) ;;
+            *.crt|*.key|*.pem|*.pfx|*.p12|*.cer) ;;
             *) rm -rf "$p" ;;
         esac
     done
@@ -518,7 +522,7 @@ fi
 L scr.inst.49 "$NEW_VERSION"
 if [ "$HAS_FILES" -eq 1 ]; then
     echo ""
-    L scr.inst.50 "data/, logs/, secrets.json, secrets/, config.json"
+    L scr.inst.50 "data/, logs/, secrets.json, secrets/, config.json, certs/"
     if [ -f "$TARGET_DIR/config.new.json" ]; then
         L scr.inst.51
         L scr.inst.52

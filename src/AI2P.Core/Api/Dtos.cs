@@ -1172,6 +1172,17 @@ public sealed class TaskDiagramNodeDto
     public string ServerCode { get; set; } = "";
     /// <summary>У узла шаблона — сервер ВЫПОЛНЕНИЯ (T-759-S0); пусто — не задан.</summary>
     public string RunServerId { get; set; } = "";
+
+    // --- ВРЕМЯ ЗАДАЧИ (T-969-S0) ---
+    /// <summary>Пуски и паузы задачи по порядку (журнал launch_json, а у задач без журнала —
+    /// задания). Из них рисуется прогресс-бар внизу квадрата.</summary>
+    public List<AI2P.Core.TaskRun> Runs { get; set; } = [];
+    /// <summary>План задачи в часах (поле «Длительность (план)», иначе умолчание проекта).</summary>
+    public double PlanHours { get; set; }
+    /// <summary>Чистое время работы (сумма пусков) в часах.</summary>
+    public double WorkHours { get; set; }
+    /// <summary>Время пауз в часах.</summary>
+    public double PauseHours { get; set; }
 }
 
 /// <summary>Карточка задачи: сущность + тела файлов + задания.</summary>
@@ -2954,6 +2965,21 @@ public sealed class ImportedCardDto
 public sealed class ImportRefreshDto
 {
     public string? SourceId { get; set; }
+}
+
+/// <summary>Экспорт задачи во внешнюю систему (T-949-S0): POST /api/tasks/{id}/export —
+/// запись справочника импортов, куда выгрузить задачу.</summary>
+public sealed class TaskExportDto
+{
+    public string? SourceId { get; set; }
+}
+
+/// <summary>Итог экспорта задачи (T-949-S0): адрес созданного во внешней системе (он же теперь
+/// ссылка импорта задачи) и сообщение человеку.</summary>
+public sealed class TaskExportResultDto
+{
+    public string Url { get; set; } = "";
+    public string Message { get; set; } = "";
 }
 
 /// <summary>Итог обновления задачи из источника (T-246) — для сообщения в UI.</summary>

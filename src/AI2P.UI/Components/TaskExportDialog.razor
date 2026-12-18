@@ -1,0 +1,84 @@
+@inject ApiClient Api
+@inject I18nService L
+@inject ISnackbar Snackbar
+
+@* Экспорт задачи во внешнюю систему (T-949-S0): выбор записи справочника импортов —
+   те же источники, что у импорта (Trello, GitHub, GitLab, «Публичный HTML»; Figma только
+   читается). Куда класть задачу и кого назначить — поля «Экспорт» в форме источника.
+   Результат — адрес созданного, он становится ссылкой импорта задачи. *@
+<MudDialog>
+    <DialogContent>
+        @if (_sources is null)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else if (_sources.Count == 0)
+        {
+            <MudAlert Severity="Severity.Info" Dense="true" data-task-export-empty="1">@L["task.export.noSources"]</MudAlert>
+        }
+        else
+        {
+            <MudSelect T="string" @bind-Value="_sourceId" Label="@L["task.export.source"]" data-task-export-source="1">
+                @foreach (var s in _sources)
+                {
+                    <MudSelectItem T="string" Value="@s.Id">@s.Name (@s.Kind)</MudSelectItem>
+                }
+            </MudSelect>
+            <MudText Typo="Typo.caption" Class="mud-text-secondary mt-2">@L["task.export.hint"]</MudText>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => Dialog.Cancel())">@L["common.cancel"]</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" data-task-export-run="1"
+                   Disabled="@(_busy || string.IsNullOrEmpty(_sourceId))" OnClick="ExportAsync">
+            @L["task.export"]
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+
+    [Parameter] public string TaskId { get; set; } = "";
+
+    private static readonly string[] Kinds = ["trello", "github", "gitlab", "html-file"];
+
+    private List<ImportSource>? _sources;
+    private string? _sourceId;
+    private bool _busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _sources = (await Api.GetImportSourcesAsync())
+                .Where(s => s.IsActive && Kinds.Contains(s.Kind, StringComparer.OrdinalIgnoreCase))
+                .OrderBy(s => s.Name).ToList();
+            _sourceId = _sources.Count == 1 ? _sources[0].Id : null;
+        }
+        catch (ApiException ex)
+        {
+            _sources = [];
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+
+    private async Task ExportAsync()
+    {
+        _busy = true;
+        try
+        {
+            var result = await Api.ExportTaskAsync(TaskId, _sourceId!);
+            Snackbar.Add(result.Message, Severity.Success);
+            Dialog.Close(DialogResult.Ok(result));
+        }
+        catch (ApiException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

@@ -70,6 +70,64 @@ public static class FileLinks
     public static string External(FileLink link, string? publicBaseUrl) =>
         $"{(publicBaseUrl ?? "").TrimEnd('/')}/{Relative(link)}";
 
+    /// <summary>
+    /// ЧИТАТЕЛЬ .md ИЗ ПАПКИ ПРОЕКТА (T-976-S0). Браузер показывает Markdown сырым текстом,
+    /// поэтому ссылка на .md файл проекта открывается во ВСТРОЕННОМ читателе документации:
+    /// путь чтения вида «~project/&lt;projectId&gt;/&lt;путь&gt;», адрес приложения
+    /// «doc/~project/&lt;projectId&gt;/&lt;путь&gt;». Знак «~» в поставляемой документации
+    /// не встречается, поэтому с её страницами путь не путается.
+    /// </summary>
+    public const string ReaderPrefix = "~project/";
+
+    /// <summary>Файл — Markdown (его и показывает читатель).</summary>
+    public static bool IsMarkdown(string? path) =>
+        (path ?? "").Trim().EndsWith(".md", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Путь чтения (для UiState.DocOpen) файла папки проекта.</summary>
+    public static string ReaderDocPath(string projectId, string path) =>
+        ReaderPrefix + projectId + "/" + path.Replace('\\', '/').TrimStart('/');
+
+    /// <summary>Адрес приложения (относительно базового адреса организации), открывающий
+    /// файл проекта в читателе: каждое имя пути закодировано отдельно.</summary>
+    public static string ReaderRoute(string projectId, string path) =>
+        "doc/" + string.Join('/', ReaderDocPath(projectId, path).Split('/').Select(Uri.EscapeDataString));
+
+    /// <summary>Разобрать путь чтения файла проекта; false — это страница документации.</summary>
+    public static bool TryParseReaderPath(string? docPath, out string projectId, out string path)
+    {
+        projectId = path = "";
+        var value = docPath ?? "";
+        if (!value.StartsWith(ReaderPrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+        var rest = value[ReaderPrefix.Length..];
+        var slash = rest.IndexOf('/');
+        if (slash <= 0 || slash == rest.Length - 1)
+        {
+            return false;
+        }
+        projectId = rest[..slash];
+        path = rest[(slash + 1)..];
+        return true;
+    }
+
+    /// <summary>Ссылка на .md файл проекта, которую стоит открыть в читателе: наша ссылка
+    /// вида project, путь на .md, и это не явное скачивание/сырой файл.</summary>
+    public static FileLink? MarkdownProjectLink(string? url)
+    {
+        var link = Parse(url);
+        if (link is null || link.Kind != Project || !IsMarkdown(link.Path))
+        {
+            return null;
+        }
+        var value = url ?? "";
+        return Param(value, "download").Equals("true", StringComparison.OrdinalIgnoreCase)
+               || Param(value, "raw").Equals("true", StringComparison.OrdinalIgnoreCase)
+            ? null
+            : link;
+    }
+
     /// <summary>Значение параметра запроса; пусто — параметра нет или он нечитаем.</summary>
     private static string Param(string url, string name)
     {

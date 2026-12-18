@@ -32,7 +32,7 @@ QUÉ HACE
   * en el destino hay una instalación -> ACTUALIZACIÓN: las versiones se comparan por
     version.json, los archivos del programa se sustituyen y LOS DATOS DEL USUARIO NO SE TOCAN.
 
-  Nunca se sobrescriben: data, logs, secrets.json, secrets, config.json.
+  Nunca se sobrescriben: data, logs, secrets.json, secrets, config.json, certs.
   La configuración de la nueva versión se deja al lado como config.new.json, y la aplicación
   la fusionará en el primer arranque: la base es la nueva (todos los parámetros nuevos con
   sus valores por defecto) y encima los valores de trabajo del usuario (ConfigMerge). La

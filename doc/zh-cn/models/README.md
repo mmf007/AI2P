@@ -38,6 +38,7 @@
 * [Gemini-4-Argon](Gemini-4-Argon.md)
 * [Gemini-4-Carbon](Gemini-4-Carbon.md) — Google，上下文 1 048 576 令牌，每百万 2,00 $ / 10,00 $，技能评分 91–96
 * [Gemini-4-Hydrogen](Gemini-4-Hydrogen.md) — Google，上下文 1 048 576 令牌，每百万 1,50 $ / 7,50 $，技能评分 88–91
+* [Gemini-4-Neon](Gemini-4-Neon.md) — Google，上下文 1 048 576 令牌，每百万 3,00 $ / 15,00 $，技能评分 89–94
 * [Gemini-Omni-Flash](Gemini-Omni-Flash.md) — 文本 → 带声音的视频，8 秒，技能 `video-generate` 91
 * [GigaChat-3.5-Ultra](GigaChat-3.5-Ultra.md)
 * [GLM-5.2](GLM-5.2.md)
@@ -49,11 +50,15 @@
 * [GPT-6-Sol](GPT-6-Sol.md)
 * [GPT-6.1-Sol](GPT-6.1-Sol.md)
 * [GPT-6.1-Terra](GPT-6.1-Terra.md)
+* [GPT-6.2-Astra](GPT-6.2-Astra.md) — OpenAI，上下文 1 050 000 令牌，每百万 8,00 $ / 40,00 $，技能评分 94–98
+* [GPT-6.2-Sol](GPT-6.2-Sol.md) — OpenAI，上下文 1 050 000 令牌，每百万 2,00 $ / 10,00 $，技能评分 92–97
+* [GPT-6.3-Astra](GPT-6.3-Astra.md) — OpenAI，上下文 1 050 000 令牌，每百万 8,00 $ / 40,00 $，技能评分 94–98
 * [GPT-Image-2.5](GPT-Image-2.5.md) — 文本 → 图像，按令牌计费，技能 `image-generate` 97、`image-text` 96、`image-photo` 95、`image-concept` 92
 * [GPT-Image-2](GPT-Image-2.md) — 文本 → 图像，按令牌计费，技能 `image-generate` 96、`image-text` 95、`image-photo` 94、`image-concept` 90
 * [Grok-4.6](Grok-4.6.md)
 * [Grok-4.7](Grok-4.7.md)
 * [Ideogram-4.5](Ideogram-4.5.md) — 文本 → 图像，画面内排版在目录中仅次于 Nano Banana，技能 `image-text` 96、`image-generate` 92、`image-concept` 91、`image-photo` 87
+* [Inkling-2-Mini](Inkling-2-Mini.md) — Thinking Machines，上下文 1 048 576 令牌，每百万 0,06 $ / 0,24 $，技能评分 78–83
 * [Inkling-2-Small](Inkling-2-Small.md) — Thinking Machines，上下文 1 048 576 令牌，每百万 0,30 $ / 1,00 $，技能评分 81–86
 * [Inkling-975B](Inkling-975B.md)
 * [Kandinsky-6.0-Pro](Kandinsky-6.0-Pro.md) — 文本 → 带声音的 5 秒视频，技能 `video-generate` 90
@@ -61,6 +66,7 @@
 * [Kimi-K3](Kimi-K3.md)
 * [Kling-3.0](Kling-3.0.md) — 图片 → 带声音的视频，最长 15 秒，技能 `video-animate` 93
 * [Ling-3.0-Flash](Ling-3.0-Flash.md)
+* [Ling-3.2-Air](Ling-3.2-Air.md) — Ant Group (inclusionAI)，上下文 262 144 令牌，每百万 0,50 $ / 1,00 $，技能评分 77–85
 * [Meshy-7.1](Meshy-7.1.md) — 文本 → 可直接进游戏的 3D 模型，技能 `3d-generate` 89
 * [Meshy-7](Meshy-7.md) — 文本 → 可直接进游戏的 3D 模型，技能 `3d-generate` 87
 * [MiniMax-H3-Max](MiniMax-H3-Max.md) — 文本 → 最长 15 秒的视频，技能 `video-generate` 92
@@ -111,6 +117,7 @@
 * [Qwen3.5-4B-Local](Qwen3.5-4B-Local.md) — 轻量文本处理与数据分析，技能评分 62–74
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — 代码和文本，技能评分 75–82
 * [Qwen3.6-35B-A3B-Local](Qwen3.6-35B-A3B-Local.md) — 代码和文本，技能评分 72–80
+* [Qwen4-35B-A3B-Local](Qwen4-35B-A3B-Local.md) — 代码和文本，技能评分 78–85
 * [Qwen3.8-27B-Local](Qwen3.8-27B-Local.md) — 代码和文本，技能评分 80–87
 
 **本地媒体模型（视频、图像、声音和 3D）**

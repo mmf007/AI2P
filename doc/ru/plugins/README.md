@@ -17,6 +17,7 @@
 * [editor.resolve](editor.resolve.md) — DaVinci Resolve (OTIO)
 * [editor.shotcut](editor.shotcut.md) — Shotcut / Kdenlive (MLT XML)
 * [editor.vscode](editor.vscode.md) — Плагин «VS Code»
+* [model.dinov2](model.dinov2.md) — DINOv2 (Meta) — плагин `model.dinov2`
 * [saas.wix](saas.wix.md) — Wix — плагин `saas.wix`
 * [tool.ffmpeg](tool.ffmpeg.md) — Видео конвертор (ffmpeg) — плагин `tool.ffmpeg`
 * [trainer.musubi](trainer.musubi.md) — Musubi Tuner (LoRA) — плагин `trainer.musubi`

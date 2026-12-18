@@ -195,6 +195,22 @@ public sealed class T2S0Tests : IDisposable
     }
 
     [Fact]
+    public void A_Done_Task_With_A_Paused_Job_Is_Not_Ai_Work()
+    {
+        // T-878-S0: человек поставил «готово» и нажал «остановить», а задание задачи
+        // чужого сервера так и осталось на паузе — в списке висело «пауза»
+        var agent = CreateAi("пауза");
+        var task = CreateTask("задача", executor: agent);
+        var job = _f.Jobs.Create(task.Id, agent.Id, "", null);
+        _f.Jobs.SetState(job.Id, JobState.WaitingHuman, agent.Id);
+        Assert.NotNull(WorkItem(task)); // пока не сдана — законно ждёт человека
+
+        _f.Tasks.ChangeStatus(task.Id, TaskStatuses.Done, null);
+
+        Assert.Null(WorkItem(task));
+    }
+
+    [Fact]
     public void The_List_Shows_The_Task_Status_And_The_Agent_Work_Separately()
     {
         var view = File.ReadAllText(Path.Combine(RepoRoot(), "AI2P_app", "src", "AI2P.UI",

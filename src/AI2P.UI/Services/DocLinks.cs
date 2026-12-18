@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AI2P.Core;
 
 namespace AI2P.UI.Services;
 
@@ -76,6 +77,17 @@ public static partial class DocLinks
             var url = System.Net.WebUtility.HtmlDecode(match.Groups["url"].Value);
             return ResolveFile(language, currentRelPath, url) is { } target
                 ? $"<img src=\"api/doc/image?path={Attr(Uri.EscapeDataString(target))}\""
+                : match.Value;
+        });
+
+    /// <summary>Картинки .md файла ПАПКИ ПРОЕКТА в читателе (T-976-S0): относительный адрес
+    /// считается от каталога файла и отдаётся эндпойнтом <c>api/files/project</c>.</summary>
+    public static string MarkProjectImages(string html, string projectId, string filePath) =>
+        html.Length == 0 ? html : ImageRegex().Replace(html, match =>
+        {
+            var url = System.Net.WebUtility.HtmlDecode(match.Groups["url"].Value);
+            return ResolveFile("", filePath, url) is { } target
+                ? $"<img src=\"{Attr(FileLinks.Relative(new FileLink(FileLinks.Project, projectId, Uri.UnescapeDataString(target))))}\""
                 : match.Value;
         });
 

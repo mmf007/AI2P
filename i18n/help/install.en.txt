@@ -33,7 +33,7 @@ WHAT IT DOES
   * the target holds an installation      -> UPDATE: the versions are compared by
     version.json, the program files are replaced, THE USER DATA IS NOT TOUCHED.
 
-  Never overwritten: data, logs, secrets.json, secrets, config.json.
+  Never overwritten: data, logs, secrets.json, secrets, config.json, certs.
   The configuration of the new version is put next to yours as config.new.json -
   the application merges it at the first start: the new one is the base (all the
   new settings with their defaults), your working values go on top (ConfigMerge).

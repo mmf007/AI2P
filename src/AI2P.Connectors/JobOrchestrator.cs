@@ -1460,6 +1460,15 @@ public sealed class JobOrchestrator : IDisposable
         // идёт часами, и человек мог подвинуть бегунок уже после старта агента
         sb.AppendLine();
         sb.AppendLine(Loc.In(language, "prompt.job.23", _tasks.TimeQualityOf(task.Id)));
+        // САМООЦЕНКА (T-968-S0): флажок «самооценка» стоит — агент первым делом оценивает
+        // длительность и сдаёт её действием update_task (plannedHours), флажок снимается.
+        // launch_json перечитывается: сюда задача приходит и по одной таблице, и устаревшей
+        var launchNow = _tasks.Get(task.Id)?.LaunchJson ?? task.LaunchJson;
+        if (SelfEstimate.IsOn(launchNow))
+        {
+            sb.AppendLine();
+            sb.AppendLine(Loc.In(language, "prompt.estimate.1", task.DisplayId));
+        }
         // ВЕТВЛЕНИЕ И ЦИКЛ (T-300-S0): задача «Условие» / «Цикл» получает инструкцию, ЧТО
         // вернуть и КАКИМ действием; у линейной задачи блока нет
         sb.Append(FlowSection(task, language));

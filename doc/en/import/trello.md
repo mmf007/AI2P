@@ -148,3 +148,17 @@ button:
 
 AI agents have the same action available as the `import_task_from_url` tool (action code
 `AI2P.Tasks.ImportFromUrl` — the deny/confirm security rules apply as usual).
+
+## Exporting a task from AI2P (the reverse of import)
+
+A task created in AI2P (it has no import link yet) can be created in the external system: the **"Export…"** button in the task card toolbar or the **"Export…"** item of the task context menu in lists. In the **"Export task"** window you pick an import source, and the **"Export"** button creates the task outside. The address of what was created becomes the task's import link — from then on it behaves like an imported task: "refresh from source" and posting results back both work. A task already linked to an external system has no export button.
+
+Where to put the task and whom to assign are set by the fields of the **"Exporting AI2P tasks"** section of the source form.
+
+### Trello specifics
+
+- **"Board for export"** — the most reliable value is the **full board link**, exactly as in the browser address bar: `https://trello.com/b/<code>/<board-name>`. The board short code is taken from the link, and the board is found even if the token's account is not its member but only a member of the workspace. A board name also works, but it must be the name of the board, not of a column. Empty — the board from the import filter.
+- **"List (column)"** — a column name on that board; empty — the leftmost column. Do not put a column in the board field — you will get a "board not found" error.
+- **"Assignee"** — a Trello username (with or without `@`); empty — the card has no members.
+- The task due date becomes the card due date; the description and acceptance criteria become the card description (Trello cuts it at 16,384 characters).
+- **Images.** Images of the description stored in AI2P (pasted in the editor, task and project files) cannot be opened from outside. So on export each such image is uploaded as a **card attachment**, and the link in the description is replaced with the attachment address. External images (already with an internet address) stay as they are. If the image file is not found on this server, the link stays unchanged.

@@ -50,14 +50,24 @@ HELP=0
 first=1
 while [ "$#" -gt 0 ]; do
     case "$1" in
-        --clean) CLEAN=1 ;;
-        --self-contained|--full) SELF_CONTAINED=1 ;;
+        # T-864-S0: принимаются и написания ключей из buildRelease.ps1 (-SelfContained, -Clean,
+        # -Runtime) — шаблон публикации пишет одну команду на все системы, и на S1 (выпуск 1.217)
+        # «-SelfContained» молча стал КАТАЛОГОМ выкладки: собралась обычная выкладка в
+        # AI2P_app/-SelfContained, а пакет «full» получился из прошлой версии
+        --clean|-Clean|-clean) CLEAN=1 ;;
+        --self-contained|--full|-SelfContained|-selfcontained|-Full|-full) SELF_CONTAINED=1 ;;
         --runtime=*) RUNTIME="${1#--runtime=}" ;;
-        --runtime) if [ "$#" -ge 2 ]; then shift; RUNTIME="$1"; fi ;;
-        -h|--help) HELP=1 ;;
+        --runtime|-Runtime|-runtime) if [ "$#" -ge 2 ]; then shift; RUNTIME="$1"; fi ;;
+        -h|--help|-Help) HELP=1 ;;
         --lang|-lang|-Lang) if [ "$#" -ge 2 ]; then shift; LANG_OPT="$1"; fi ;;
         --lang=*) LANG_OPT="${1#--lang=}" ;;
         Release|Debug) CONFIGURATION="$1" ;;
+        -*)
+            # незнакомый ключ — ошибка, а не имя каталога: иначе опечатка в ключе собирает
+            # не то и не туда с кодом возврата 0
+            echo "[ERROR] Unknown option: $1 (see ./buildRelease.sh --help)" >&2
+            exit 2
+            ;;
         *)
             if [ "$first" -eq 1 ]; then OUTPUT="$1"; fi
             ;;

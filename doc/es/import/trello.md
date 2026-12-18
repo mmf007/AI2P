@@ -152,3 +152,17 @@ encargo por URL»**:
 Para los agentes de IA esa misma acción está disponible con la herramienta
 `import_task_from_url` (código de acción `AI2P.Tasks.ImportFromUrl`; las reglas de seguridad
 deny/confirm se aplican como siempre).
+
+## Exportar una tarea desde AI2P (el reverso de la importación)
+
+Una tarea creada en AI2P (todavía sin enlace de importación) puede crearse en el sistema externo: el botón **«Exportar…»** de la barra de la ficha de la tarea o la opción **«Exportar…»** del menú contextual de la tarea en las listas. En la ventana **«Exportar tarea»** se elige la fuente de importación y el botón **«Exportar»** crea la tarea fuera. La dirección de lo creado pasa a ser el enlace de importación de la tarea: desde entonces se comporta como una tarea importada — funcionan «actualizar desde la fuente» y la publicación de resultados de vuelta. Una tarea ya vinculada a un sistema externo no tiene botón de exportación.
+
+Dónde colocar la tarea y a quién asignarla lo definen los campos de la sección **«Exportación de tareas de AI2P»** del formulario de la fuente.
+
+### Particularidades de Trello
+
+- **«Tablero para exportar»** — lo más fiable es indicar el **enlace completo del tablero**, tal como aparece en la barra de direcciones: `https://trello.com/b/<código>/<nombre-del-tablero>`. Del enlace se toma el código corto del tablero, y el tablero se encuentra aunque la cuenta del token no sea miembro de él, sino solo del espacio de trabajo. El nombre del tablero también sirve, pero debe ser el nombre del tablero, no de una columna. Vacío — el tablero del filtro de importación.
+- **«Lista (columna)»** — nombre de una columna de ese tablero; vacío — la primera columna por la izquierda. No ponga la columna en el campo del tablero: obtendrá el error «tablero no encontrado».
+- **«Asignar a»** — nombre de usuario de Trello (con o sin `@`); vacío — la tarjeta queda sin miembros.
+- La fecha límite de la tarea pasa a la tarjeta; la descripción y los criterios de aceptación, a la descripción de la tarjeta (Trello la corta en 16 384 caracteres).
+- **Imágenes.** Las imágenes de la descripción guardadas en AI2P (pegadas en el editor, archivos de la tarea y del proyecto) no se abren desde fuera. Por eso, al exportar, cada imagen así se sube como **adjunto de la tarjeta** y el enlace de la descripción se sustituye por la dirección del adjunto. Las imágenes externas (ya con dirección en internet) se quedan como están. Si el archivo de la imagen no está en este servidor, el enlace no cambia.

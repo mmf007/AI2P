@@ -2639,6 +2639,10 @@ public static class ApiEndpoints
         // перенести старт задачи на сброс окна лимита (кнопка «перенести», T-121)
         api.MapPost("/tasks/{id}/defer", (string id) =>
             Handle(() => Results.Ok(new { startAfter = Orchestrator().DeferTaskStart(id) })));
+        // галочка «оценить время» окна запуска (T-969-S0): перед стартом ставит (снимает)
+        // флажок самооценки у задачи либо у всего несданного поддерева (запуск иерархии)
+        api.MapPost("/tasks/{id}/self-estimate", (string id, bool? on, bool? subtree) =>
+            Handle(() => Results.Ok(new { count = Tasks().SetSelfEstimate(id, on ?? true, subtree ?? false) })));
         // авторазбиение задачи на подзадачи ИИ-агентом (ТЗ v1.26, todo28)
         api.MapPost("/tasks/{id}/split", async (string id) =>
         {
@@ -3290,6 +3294,98 @@ public static class ApiEndpoints
             }
         });
 
+        // ЭКСПОРТ ЗАДАЧИ ВО ВНЕШНЮЮ СИСТЕМУ (T-949-S0): пункт «Экспорт…» меню задачи. Задача
+        // без ссылки импорта заводится в Trello / GitHub / GitLab либо файлом HTML; адрес
+        // созданного ложится в ссылку импорта, внешний ключ — как у импорта, и дальше
+        // «обновить из источника» работает как у импортированной задачи
+        api.MapPost("/tasks/{id}/export", async (string id, TaskExportDto dto) =>
+        {
+            var task = Tasks().Get(id);
+            if (task is null)
+            {
+                return Results.NotFound();
+            }
+            try
+            {
+                Tasks().EnsureCanWrite(task);
+                if (TaskService.NormalizeImportUrl(task.ImportUrl) is { } already)
+                {
+                    return Results.Problem(Loc.T("msg.taskExport.1", task.DisplayId, already), statusCode: 400);
+                }
+                var source = Imports().Get(dto.SourceId ?? "");
+                if (source is null)
+                {
+                    return Results.Problem(Loc.T("msg.taskExport.2"), statusCode: 400);
+                }
+                if (!TaskExport.Supports(source.Kind))
+                {
+                    return Results.Problem(Loc.T("msg.taskExport.3", source.Kind), statusCode: 400);
+                }
+                var description = Tasks().ReadDescription(task);
+                var acceptance = Tasks().ReadAcceptance(task);
+                var body = TaskExport.Body(description, acceptance, Loc.T("msg.taskExport.11"));
+                TaskExport.Result result;
+                if (string.Equals(source.Kind, ImportKinds.HtmlFile, StringComparison.OrdinalIgnoreCase))
+                {
+                    // «локальный HTML — это по сути экспорт в файл»: страница пишется на диск,
+                    // и её же потом перечитывает обновление из источника (HtmlFileImporter)
+                    var project = task.ProjectId is { Length: > 0 } hp ? Projects().Get(hp) : null;
+                    var dir = TaskExport.Param(source.ParamsJson, TaskExport.HtmlDir);
+                    if (dir.Length == 0 || !Path.IsPathFullyQualified(dir))
+                    {
+                        dir = Path.Combine(Files().Abs(Files().TaskDirRel(project?.Slug, task.DisplayId)), "export");
+                    }
+                    Directory.CreateDirectory(dir);
+                    var path = Path.GetFullPath(Path.Combine(dir, task.DisplayId + ".html"));
+                    var html = "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>"
+                               + System.Net.WebUtility.HtmlEncode(task.Title) + "</title></head>\n<body>\n"
+                               + AI2P.UI.Services.Md.ToHtml(body, "", "", []) + "\n</body></html>\n";
+                    await File.WriteAllTextAsync(path, html, new System.Text.UTF8Encoding(false));
+                    result = new TaskExport.Result(new Uri(path).AbsoluteUri, HtmlFileImporter.ExternalRefOf(path));
+                }
+                else if (string.Equals(source.Kind, ImportKinds.GitHub, StringComparison.OrdinalIgnoreCase))
+                {
+                    result = await GitHub().ExportTaskAsync(source, task.Title, body);
+                }
+                else if (string.Equals(source.Kind, ImportKinds.GitLab, StringComparison.OrdinalIgnoreCase))
+                {
+                    result = await GitLab().ExportTaskAsync(source, task.Title, body, task.DueDate);
+                }
+                else
+                {
+                    // картинки из хранилища AI2P Trello не откроет — они заливаются
+                    // вложениями карточки, ссылка подменяется адресом вложения (T-956-S0)
+                    result = await Trello().ExportTaskAsync(source, task.Title, body, task.DueDate,
+                        localFile: url =>
+                        {
+                            if (TaskExport.ParseStoreLink(url) is not { } link)
+                            {
+                                return null;
+                            }
+                            if (link.ProjectId is { } pid)
+                            {
+                                return ResolveProjectFile(Projects().Get(pid), link.Path);
+                            }
+                            return Files().IsInside(link.Path) ? Files().Abs(link.Path) : null;
+                        });
+                }
+                task.ImportUrl = TaskService.NormalizeImportUrl(result.Url) ?? result.Url;
+                task.ExternalRef = result.ExternalRef;
+                Tasks().Update(task, description, acceptance, Actor());
+                return Results.Ok(new TaskExportResultDto
+                {
+                    Url = task.ImportUrl,
+                    Message = Loc.T("msg.taskExport.9", task.DisplayId, task.ImportUrl),
+                });
+            }
+            catch (Exception ex) when (ex is ArgumentException or JsonException or IOException
+                or UnauthorizedAccessException or HttpRequestException
+                or (InvalidOperationException and not ObjectDisposedException))
+            {
+                return Results.Problem(ex.Message, statusCode: 400);
+            }
+        });
+
         // ОБНОВЛЕНИЕ ЗАДАЧИ ИЗ ИСТОЧНИКА ИМПОРТА (T-246): кнопка «обновить» карточки задачи,
         // когда у задачи заполнена ссылка импорта. Ссылка не передаётся — она хранится
         // в самой задаче; здесь по ней выбирается процедура обновления: карточка Trello
@@ -3461,8 +3557,22 @@ public static class ApiEndpoints
 
         // отдача файла из ПАПКИ ПРОЕКТА (вне dataDir, ТЗ гл. 11, todo19): внешние ссылки
         // агента на созданные им файлы; путь ограничен каталогом проекта
-        api.MapGet("/files/project", async (string projectId, string path, bool? download) =>
+        api.MapGet("/files/project", async (HttpRequest request, string projectId, string path,
+            bool? download, bool? raw) =>
         {
+            // .md, ОТКРЫТЫЙ БРАУЗЕРОМ КАК СТРАНИЦА (T-976-S0): сырой Markdown браузер
+            // показывает простым текстом — уводим во встроенный читатель документации.
+            // Скачивание, raw=true и запросы программ (агент, fetch, img) идут как прежде
+            if (download != true && raw != true && FileLinks.IsMarkdown(path)
+                && IsBrowserPageRequest(request))
+            {
+                var full = (request.PathBase + request.Path).Value ?? "";
+                var at = full.LastIndexOf("/api/files/project", StringComparison.OrdinalIgnoreCase);
+                if (at >= 0)
+                {
+                    return Results.Redirect(full[..at] + "/" + FileLinks.ReaderRoute(projectId, path));
+                }
+            }
             var abs = ResolveProjectFile(Projects().Get(projectId), path);
             if (abs is not null && File.Exists(abs))
             {
@@ -5362,7 +5472,20 @@ public static class ApiEndpoints
         return File.Exists(abs) ? abs : null;
     }
 
-    internal static string ContentTypeOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    /// <summary>Запрос — переход браузера на страницу (адресная строка, клик по ссылке, новая
+    /// вкладка), а не загрузка ресурса программой (T-976-S0). Браузеры помечают это
+    /// заголовком Sec-Fetch-Dest: document; без него судим по Accept с text/html.</summary>
+    internal static bool IsBrowserPageRequest(HttpRequest request)
+    {
+        var dest = request.Headers["Sec-Fetch-Dest"].ToString();
+        if (dest.Length > 0)
+        {
+            return dest.Equals("document", StringComparison.OrdinalIgnoreCase);
+        }
+        return request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase);
+    }
+
+    internal static string ContentTypeOf(string path) =>Path.GetExtension(path).ToLowerInvariant() switch
     {
         ".png" => "image/png",
         ".jpg" or ".jpeg" => "image/jpeg",

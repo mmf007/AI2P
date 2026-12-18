@@ -33,3 +33,15 @@ solo toma lo que nadie más reconoció.
 ## Actualización
 
 El botón «actualizar» de la ficha de la tarea vuelve a leer la página por su enlace de importación.
+
+## Exportar una tarea desde AI2P (el reverso de la importación)
+
+Una tarea creada en AI2P (todavía sin enlace de importación) puede crearse en el sistema externo: el botón **«Exportar…»** de la barra de la ficha de la tarea o la opción **«Exportar…»** del menú contextual de la tarea en las listas. En la ventana **«Exportar tarea»** se elige la fuente de importación y el botón **«Exportar»** crea la tarea fuera. La dirección de lo creado pasa a ser el enlace de importación de la tarea: desde entonces se comporta como una tarea importada — funcionan «actualizar desde la fuente» y la publicación de resultados de vuelta. Una tarea ya vinculada a un sistema externo no tiene botón de exportación.
+
+Dónde colocar la tarea y a quién asignarla lo definen los campos de la sección **«Exportación de tareas de AI2P»** del formulario de la fuente.
+
+### Particularidades de «HTML público»
+
+- La exportación escribe la página `<código de la tarea>.html` en **«Carpeta para las páginas»**, una ruta completa en ESTE servidor. No se acepta una ruta relativa; vacío — la carpeta `export` dentro de la carpeta de la tarea.
+- El enlace de importación pasa a ser la dirección `file:///…` del archivo, y «actualizar desde la fuente» vuelve a leer la misma página.
+- Las imágenes de la página son los mismos enlaces que en la descripción: las imágenes del almacenamiento de AI2P no se abrirán desde otro ordenador.

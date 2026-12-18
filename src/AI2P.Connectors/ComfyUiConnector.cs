@@ -383,7 +383,8 @@ public sealed class ComfyUiConnector : IAgentConnector
             List<(string Filename, string Subfolder, string Type)> outputs;
             using (var pumpCts = CancellationTokenSource.CreateLinkedTokenSource(ct))
             {
-                var pump = PumpConsoleAsync(profile, job.Id, pumpCts.Token);
+                var pump = PumpConsoleAsync(profile, job.Id, pumpCts.Token,
+                    SelfEstimate.IsOn(_tasks.Get(task.Id)?.LaunchJson ?? task.LaunchJson) ? task.Id : null);
                 try
                 {
                     // сколько ждать генерацию: «Таймаут ответа» исполнителя (T-124), а если
@@ -874,7 +875,8 @@ public sealed class ComfyUiConnector : IAgentConnector
     /// вычисляет ComfyLogTail. Эндпойнта нет (старая сборка ComfyUI) или он отвалился —
     /// пишем об этом одну строку и прекращаем: сама генерация от этого не страдает.
     /// </summary>
-    private async Task PumpConsoleAsync(ModelProfile profile, string jobId, CancellationToken ct)
+    private async Task PumpConsoleAsync(ModelProfile profile, string jobId, CancellationToken ct,
+        string? estimateTaskId = null)
     {
         var tail = new ComfyLogTail();
         var reported = false;
@@ -901,6 +903,22 @@ public sealed class ComfyUiConnector : IAgentConnector
                 foreach (var line in tail.Advance(ParseLogEntries(text)))
                 {
                     _console.Write(jobId, line);
+                    // САМООЦЕНКА (T-968-S0): у медиа-задания оценку времени даёт сам ComfyUI —
+                    // строка прогресса «[прошло<осталось]»; первая же такая строка идёт в
+                    // «Длительность (план)», флажок снимается, дальше не смотрим
+                    if (estimateTaskId is not null && SelfEstimate.HoursFromProgressLine(line) is { } hours)
+                    {
+                        try
+                        {
+                            _tasks.SetEstimate(estimateTaskId, hours);
+                            _console.Write(jobId, Loc.T("msg.estimate.1", hours.ToString("0.##")));
+                        }
+                        catch (InvalidOperationException)
+                        {
+                            // задачу удалили под нами — оценивать некого
+                        }
+                        estimateTaskId = null;
+                    }
                 }
             }
             catch (OperationCanceledException)

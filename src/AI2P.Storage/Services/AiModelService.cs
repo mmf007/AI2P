@@ -99,7 +99,7 @@ public sealed class AiModelService
 
     /// <summary>Версия файла справочника пакетов models/packages.json (T-431-S0: пакеты
     /// CLI-агентов). Своя, чтобы пополнение пакетов не переписывало профайлы моделей.</summary>
-    private const int PackagesSeedVersion = 24;
+    private const int PackagesSeedVersion = 26;
 
     /// <summary>
     /// Модели дистрибутива: фиксированные UUID — при распределённом вводе (дистрибутив +
@@ -7401,6 +7401,372 @@ public sealed class AiModelService
               "cost":    { "in_per_1m": 1.425, "out_per_1m": 4.275 }
             }
             """),
+        // ---------------------------------------------------------------------------------
+        // T-952-S0 (актуализация 07.12.2026): записи …134–…138. Идентификаторы, цены и
+        // модальности сверены запросом к каталогу OpenRouter (без ключа); лицензии весов Inkling 2 Mini
+        // (apache-2.0) и Ling 3.2 Air (mit) — запросом к HuggingFace. Суфлёр не нужен ни одной: все записи облачные, а
+        // управляющий json суфлёра читает только ComfyUiConnector.
+        // ---------------------------------------------------------------------------------
+
+        // GPT-6.2-Astra (каталог OpenRouter: openai/gpt-6.2-astra, 17.11.2026), $8.0/$40.0 за миллион, контекст 1050000.
+        ("6f1a45e0-0d31-4c65-9a01-000000000134", "GPT-6.2-Astra",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "gpt-6.2-astra",
+              "baseUrl": "https://api.openai.com/v1",
+              "secretRef": "openai.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "gpt-6.2-astra",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "application/pdf"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 98 },
+                { "name": "code-review",         "score": 97 },
+                { "name": "code-debug",          "score": 97 },
+                { "name": "code-test",           "score": 95 },
+                { "name": "code-refactor",       "score": 96 },
+                { "name": "text-write",          "score": 96 },
+                { "name": "text-docs",           "score": 95 },
+                { "name": "text-edit",           "score": 95 },
+                { "name": "text-translate",      "score": 94 },
+                { "name": "text-summarize",      "score": 97 },
+                { "name": "analyze-requirements", "score": 97 },
+                { "name": "analyze-plan",        "score": 97 },
+                { "name": "analyze-data",        "score": 96 }
+              ],
+              "limits":  { "context": 1050000, "max_output": 128000 },
+              "cost":    { "in_per_1m": 8.0, "out_per_1m": 40.0 }
+            }
+            """),
+
+        // GPT-6.2-Sol (каталог OpenRouter: openai/gpt-6.2-sol, 17.11.2026), $2.0/$10.0 за миллион, контекст 1050000.
+        ("6f1a45e0-0d31-4c65-9a01-000000000135", "GPT-6.2-Sol",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "gpt-6.2-sol",
+              "baseUrl": "https://api.openai.com/v1",
+              "secretRef": "openai.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "gpt-6.2-sol",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "application/pdf"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 97 },
+                { "name": "code-review",         "score": 96 },
+                { "name": "code-debug",          "score": 96 },
+                { "name": "code-test",           "score": 94 },
+                { "name": "code-refactor",       "score": 95 },
+                { "name": "text-write",          "score": 94 },
+                { "name": "text-docs",           "score": 93 },
+                { "name": "text-edit",           "score": 93 },
+                { "name": "text-translate",      "score": 92 },
+                { "name": "text-summarize",      "score": 95 },
+                { "name": "analyze-requirements", "score": 96 },
+                { "name": "analyze-plan",        "score": 95 },
+                { "name": "analyze-data",        "score": 94 }
+              ],
+              "limits":  { "context": 1050000, "max_output": 128000 },
+              "cost":    { "in_per_1m": 2.0, "out_per_1m": 10.0 }
+            }
+            """),
+
+        // Gemini-4-Neon (каталог OpenRouter: google/gemini-4-neon, 18.11.2026), $3.0/$15.0 за миллион, контекст 1048576.
+        ("6f1a45e0-0d31-4c65-9a01-000000000136", "Gemini-4-Neon",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "gemini-4-neon",
+              "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+              "secretRef": "google.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "gemini-4-neon",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "application/pdf", "audio/*", "video/*"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 94 },
+                { "name": "code-review",         "score": 93 },
+                { "name": "code-debug",          "score": 93 },
+                { "name": "code-test",           "score": 91 },
+                { "name": "code-refactor",       "score": 92 },
+                { "name": "text-write",          "score": 90 },
+                { "name": "text-docs",           "score": 90 },
+                { "name": "text-edit",           "score": 89 },
+                { "name": "text-translate",      "score": 90 },
+                { "name": "text-summarize",      "score": 92 },
+                { "name": "analyze-requirements", "score": 93 },
+                { "name": "analyze-plan",        "score": 93 },
+                { "name": "analyze-data",        "score": 92 }
+              ],
+              "limits":  { "context": 1048576, "max_output": 943718 },
+              "cost":    { "in_per_1m": 3.0, "out_per_1m": 15.0 }
+            }
+            """),
+
+        // Inkling-2-Mini (каталог OpenRouter: thinkingmachines/inkling-2-mini, 21.11.2026), $0.06/$0.24 за миллион, контекст 1048576.
+        ("6f1a45e0-0d31-4c65-9a01-000000000137", "Inkling-2-Mini",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "thinkingmachines/inkling-2-mini",
+              "baseUrl": "https://openrouter.ai/api/v1",
+              "secretRef": "openrouter.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "thinkingmachines/inkling-2-mini",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 82 },
+                { "name": "code-review",         "score": 80 },
+                { "name": "code-debug",          "score": 80 },
+                { "name": "code-test",           "score": 78 },
+                { "name": "code-refactor",       "score": 80 },
+                { "name": "text-write",          "score": 80 },
+                { "name": "text-docs",           "score": 79 },
+                { "name": "text-edit",           "score": 79 },
+                { "name": "text-translate",      "score": 81 },
+                { "name": "text-summarize",      "score": 83 },
+                { "name": "analyze-requirements", "score": 81 },
+                { "name": "analyze-plan",        "score": 81 },
+                { "name": "analyze-data",        "score": 81 }
+              ],
+              "limits":  { "context": 1048576, "max_output": 65536 },
+              "cost":    { "in_per_1m": 0.06, "out_per_1m": 0.24 }
+            }
+            """),
+
+        // Ling-3.2-Air (каталог OpenRouter: inclusionai/ling-3.2-air, 25.11.2026), $0.5/$1.0 за миллион, контекст 262144.
+        ("6f1a45e0-0d31-4c65-9a01-000000000138", "Ling-3.2-Air",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "inclusionai/ling-3.2-air",
+              "baseUrl": "https://openrouter.ai/api/v1",
+              "secretRef": "openrouter.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "inclusionai/ling-3.2-air",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 83 },
+                { "name": "code-review",         "score": 81 },
+                { "name": "code-debug",          "score": 80 },
+                { "name": "code-test",           "score": 79 },
+                { "name": "code-refactor",       "score": 80 },
+                { "name": "text-write",          "score": 81 },
+                { "name": "text-docs",           "score": 80 },
+                { "name": "text-edit",           "score": 79 },
+                { "name": "text-translate",      "score": 82 },
+                { "name": "text-summarize",      "score": 85 },
+                { "name": "analyze-requirements", "score": 79 },
+                { "name": "analyze-plan",        "score": 78 },
+                { "name": "analyze-data",        "score": 77 }
+              ],
+              "limits":  { "context": 262144, "max_output": 32768 },
+              "cost":    { "in_per_1m": 0.5, "out_per_1m": 1.0 }
+            }
+            """),
+        // ---------------------------------------------------------------------------------
+        // T-959-S0 (актуализация 14.12.2026): записи …139–…140. Id, цена и модальности GPT-6.3-Astra —
+        // каталог OpenRouter (openai/gpt-6.3-astra, 11.12.2026). Qwen4-35B-A3B-Local — веса
+        // unsloth/Qwen4-35B-A3B-GGUF (apache-2.0, gated=false, HF API 14.12.2026), квант UD-Q4_K_M
+        // из ДВУХ частей: llama-server грузит первую и сам находит вторую рядом. Размеры сняты
+        // HEAD-запросом (200, Content-Length). Суфлёр не нужен ни одной записи (не ComfyUI).
+        // ---------------------------------------------------------------------------------
+
+        // GPT-6.3-Astra (каталог OpenRouter: openai/gpt-6.3-astra, 11.12.2026), $8.0/$40.0 за миллион, контекст 1050000.
+        ("6f1a45e0-0d31-4c65-9a01-000000000139", "GPT-6.3-Astra",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "gpt-6.3-astra",
+              "baseUrl": "https://api.openai.com/v1",
+              "secretRef": "openai.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "gpt-6.3-astra",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "application/pdf"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 98 },
+                { "name": "code-review",         "score": 98 },
+                { "name": "code-debug",          "score": 97 },
+                { "name": "code-test",           "score": 96 },
+                { "name": "code-refactor",       "score": 97 },
+                { "name": "text-write",          "score": 96 },
+                { "name": "text-docs",           "score": 96 },
+                { "name": "text-edit",           "score": 95 },
+                { "name": "text-translate",      "score": 94 },
+                { "name": "text-summarize",      "score": 97 },
+                { "name": "analyze-requirements", "score": 97 },
+                { "name": "analyze-plan",        "score": 97 },
+                { "name": "analyze-data",        "score": 97 }
+              ],
+              "limits":  { "context": 1050000, "max_output": 128000 },
+              "cost":    { "in_per_1m": 8.0, "out_per_1m": 40.0 }
+            }
+            """),
+
+        // Qwen4-35B-A3B-Local (каталог OpenRouter: qwen/qwen4-35b-a3b, 04.12.2026; HF unsloth/Qwen4-35B-A3B-GGUF).
+        // Пропущена прошлым обходом T-952-S0, заведена по требованию заказчика. Смена Qwen3.6-35B-A3B-Local.
+        ("6f1a45e0-0d31-4c65-9a01-000000000140", "Qwen4-35B-A3B-Local",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "qwen4-35b-a3b",
+              "baseUrl": "http://localhost:8085/v1",
+              "secretRef": "",
+              "launchCommand": "",
+              "params": { "maxTokens": 32768 },
+              "install": {
+                "group": "Qwen4",
+                "packages": ["llama.cpp"],
+                "launchCommand": "\"{package:llama.cpp:llama-server.exe}\" -m \"{model:Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf}\" --n-cpu-moe 99 -ngl 99 -c 65536 --jinja --port 8085 --alias qwen4-35b-a3b",
+                "files": [
+                  {
+                    "name": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+                    "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+                    "size": 23664328800
+                  },
+                  {
+                    "name": "Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+                    "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+                    "size": 11520258240
+                  }
+                ]
+              },
+              "lora": {
+                "supported": true,
+                "engine": "llama-cpp",
+                "apply": {
+                  "kind": "launch-arg",
+                  "field": "--lora-scaled",
+                  "strength": 1.0,
+                  "dir": "loras",
+                  "maxCount": 1,
+                  "formats": [".gguf"]
+                },
+                "train": {
+                  "kind": "external",
+                  "docUrl": "https://github.com/ggml-org/llama.cpp/discussions/10123",
+                  "dataset": { "kind": "none" },
+                  "start": { "kind": "none" },
+                  "wait": { "kind": "none" },
+                  "result": {
+                    "kind": "file",
+                    "target": "loras/{object}.gguf"
+                  }
+                }
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "qwen4-35b-a3b",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",           "score": 84 },
+                { "name": "code-review",          "score": 81 },
+                { "name": "code-debug",           "score": 80 },
+                { "name": "code-test",            "score": 79 },
+                { "name": "code-refactor",        "score": 80 },
+                { "name": "text-write",           "score": 81 },
+                { "name": "text-docs",            "score": 80 },
+                { "name": "text-edit",            "score": 79 },
+                { "name": "text-translate",       "score": 85 },
+                { "name": "text-summarize",       "score": 84 },
+                { "name": "analyze-requirements", "score": 80 },
+                { "name": "analyze-plan",         "score": 79 },
+                { "name": "analyze-data",         "score": 78 }
+              ],
+              "limits":  { "context": 65536, "max_output": 32768 },
+              "cost":    { "in_per_1m": 0.0, "out_per_1m": 0.0 }
+            }
+            """),
         .. KandinskyLiteVariants(),
         .. Kandinsky6Variants(),
         .. AceStep15Variants(),
@@ -8087,7 +8453,7 @@ public sealed class AiModelService
     /// </summary>
     private const string PackagesSeedJson = """
         {
-          "_seed": 25,
+          "_seed": 26,
           "packages": [
             {
               "id": "vscode",
@@ -8305,6 +8671,33 @@ public sealed class AiModelService
                 "maxVersion": "3.12"
               },
               "hint": "Установите Python 3.10-3.12 с python.org — он будет найден в PATH; либо скачайте сборку cpython-3.12.14+20260825-x86_64-pc-windows-msvc-install_only.tar.gz (https://github.com/astral-sh/python-build-standalone/releases) и распакуйте в каталог пакета.",
+              "files": [
+                {
+                  "name": "cpython-3.12.14-x86_64-pc-windows-msvc.tar.gz",
+                  "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260825/cpython-3.12.14%2B20260825-x86_64-pc-windows-msvc-install_only.tar.gz",
+                  "unpack": "tar.gz"
+                }
+              ]
+            },
+            {
+              "id": "dinov2-python",
+              "name": "Python 3.12 + torch + transformers (DINOv2)",
+              "dir": "dinov2-python",
+              "os": "windows",
+              "check": "python.exe",
+              "setup": {
+                "workDir": "{package:dinov2-python:python.exe}",
+                "check": "Lib/site-packages/transformers/__init__.py",
+                "timeoutMinutes": 120,
+                "idleMinutes": 30,
+                "steps": [
+                  { "name": "pip", "run": "python.exe", "args": "-m pip install --upgrade pip setuptools wheel" },
+                  { "name": "torch (CUDA 12.4)", "run": "python.exe", "args": "-m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124" },
+                  { "name": "transformers, Pillow", "run": "python.exe", "args": "-m pip install transformers pillow huggingface_hub" },
+                  { "name": "hf_xet", "run": "python.exe", "args": "-m pip install --upgrade hf_xet", "optional": true }
+                ]
+              },
+              "hint": "Отдельный Python для плагина DINOv2 (model.dinov2): скачайте сборку cpython-3.12.14+20260825-x86_64-pc-windows-msvc-install_only.tar.gz (https://github.com/astral-sh/python-build-standalone/releases) и распакуйте в каталог пакета — torch, transformers и Pillow установка поставит в неё сама.",
               "files": [
                 {
                   "name": "cpython-3.12.14-x86_64-pc-windows-msvc.tar.gz",
@@ -9979,6 +10372,16 @@ public sealed class AiModelService
         "6f1a45e0-0d31-4c65-9a01-000000000015",
         "6f1a45e0-0d31-4c65-9a01-000000000048",
         "6f1a45e0-0d31-4c65-9a01-000000000049",
+        // T-952-S0: GPT-5.6-Sol и GPT-5.6-Terra — после 5.6 вышли GPT-6, 6.1 и 6.2
+        "6f1a45e0-0d31-4c65-9a01-000000000012",
+        "6f1a45e0-0d31-4c65-9a01-000000000013",
+        // T-959-S0: GPT-6-Astra, GPT-6-Sol, GPT-6-Luna — после 6 вышли GPT-6.1, 6.2 и 6.3;
+        // Qwen3.6-35B-A3B-Local и Qwen3.6-27B-Local — после 3.6 вышли Qwen3.7, 3.8 и 4
+        "6f1a45e0-0d31-4c65-9a01-000000000083",
+        "6f1a45e0-0d31-4c65-9a01-000000000094",
+        "6f1a45e0-0d31-4c65-9a01-000000000095",
+        "6f1a45e0-0d31-4c65-9a01-000000000008",
+        "6f1a45e0-0d31-4c65-9a01-000000000030",
     };
 
     /// <summary>

@@ -110,6 +110,22 @@
     {
         try
         {
+            // .md ИЗ ПАПКИ ПРОЕКТА (T-976-S0): тот же читатель, текст — сам файл проекта
+            if (FileLinks.TryParseReaderPath(relPath, out var projectId, out var filePath))
+            {
+                _page = new DocPageDto
+                {
+                    Found = true,
+                    Text = await Api.GetProjectFileTextAsync(projectId, filePath),
+                    RelPath = relPath,
+                    Path = filePath,
+                    Language = L.Lang,
+                };
+                State.DocShown(relPath);
+                _scrollPending = true;
+                _loadedPath = State.DocPath;
+                return;
+            }
             _page = await Api.GetDocPageAsync(relPath, L.Lang);
             // страница могла найтись под другим именем (пустой запрос — README.md):
             // «назад» обязано вести именно на неё
@@ -130,7 +146,12 @@
 
     /// <summary>Готовый HTML страницы: внутренние ссылки помечены и станут переходами
     /// внутри этой же закладки, а картинки взяты у своего эндпойнта (DocLinks, T-97-S0).</summary>
-    private string Html => DocLinks.MarkImages(
+    private string Html => FileLinks.TryParseReaderPath(_page?.RelPath, out var projectId, out var filePath)
+        // файл проекта (T-976-S0): ссылки на соседние .md — переходы в этом же читателе
+        // (путь «~project/<id>/…» считается от каталога файла), картинки — из папки проекта
+        ? DocLinks.MarkProjectImages(DocLinks.Mark(Md.ToHtml(_page?.Text ?? ""), _page!.RelPath),
+            projectId, filePath)
+        : DocLinks.MarkImages(
         DocLinks.Mark(Md.ToHtml(_page?.Text ?? ""), _page?.RelPath ?? ""),
         _page?.Language ?? "", _page?.RelPath ?? "");
 

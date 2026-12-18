@@ -151,6 +151,13 @@ else
                            Disabled="@(!CanZoomOut)" OnClick="@(() => ZoomAsync(-1))"
                            data-diagram-zoom-out="1" />
         </MudTooltip>
+        @* чистое / полное время (T-969-S0): в чистом паузы убираются из прогресс-бара и из длины квадрата *@
+        <MudTooltip Text="@(_netTime ? L["task.diagram.time.net"] : L["task.diagram.time.full"])">
+            <MudIconButton Icon="@(_netTime ? Icons.Material.Filled.TimerOff : Icons.Material.Filled.Timer)"
+                           Color="@(_netTime ? Color.Primary : Color.Default)" Size="Size.Small"
+                           OnClick="ToggleNetTimeAsync"
+                           data-diagram-nettime="@(_netTime ? "1" : "0")" />
+        </MudTooltip>
         @* общий режим прозрачности (T-135-S0): под квадратами видно все стрелки разом *@
         <MudTooltip Text="@L["task.diagram.ghost"]">
             <MudIconButton Icon="@(_ghost ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
@@ -341,11 +348,9 @@ else
                                         @State.StatusName(node.WorkStatus)
                                     </span>
                                 }
-                                @* время работы и причина ожидания — как в «в работе у ИИ» (T-312-S0) *@
-                                @if (node.WorkStartedAt is not null)
-                                {
-                                    <span class="ai2p-diagram-elapsed" data-diagram-elapsed="1">@Elapsed(node)</span>
-                                }
+                                @* ВРЕМЯ «план/факт» (T-969-S0); факт в режиме «чистое время» — без пауз *@
+                                <span class="ai2p-diagram-plantime" data-diagram-plantime="1"
+                                      data-diagram-elapsed="@(node.WorkStartedAt is null ? "0" : "1")">@PlanFact(node)</span>
                                 @if (node.Pause is { } pause)
                                 {
                                     <span class="ai2p-diagram-pause" data-diagram-pause="@pause.Kind"
@@ -357,6 +362,23 @@ else
                                 }
                             </div>
                         }
+                        @* ПРОГРЕСС-БАР (T-969-S0): секция на пуск и на паузу, между ними перемычка *@
+                        <div class="ai2p-diagram-progress" data-diagram-progress="@node.DisplayId">
+                            @{ var firstRun = true; }
+                            @foreach (var seg in Sections(node))
+                            {
+                                @if (!firstRun)
+                                {
+                                    <span class="ai2p-diagram-jumper"></span>
+                                }
+                                firstRun = false;
+                                <span class="ai2p-diagram-run" data-diagram-run="@seg.Kind" title="@seg.Hint"
+                                      style="@($"flex: {Inv(seg.Weight)} 1 0;")">
+                                    <span class="ai2p-diagram-run-fill"
+                                          style="@($"width: {Inv(seg.Percent)}%; background: {seg.Fill};")"></span>
+                                </span>
+                            }
+                        </div>
                     </div>
                 }
 
@@ -430,8 +452,9 @@ else
     }
 
     // геометрия: высота дорожки, квадрата и шапки со шкалой времени
-    private const int BaseRowHeight = 84;
-    private const int NodeHeight = 62;
+    // T-969-S0: квадрат выше на прогресс-бар времени внизу
+    private const int BaseRowHeight = 94;
+    private const int NodeHeight = 72;
     private const int HeadHeight = 18;
     private const int WideWidth = 110;
 
@@ -588,6 +611,15 @@ else
         {
             _diagram = TaskIds is null ? await Api.GetTaskDiagramAsync(TaskId) : await MergedAsync(TaskIds);
             _levels = Levels(_diagram);
+            // ПОЛНОЕ ВРЕМЯ (T-969-S0): к длине квадрата прибавляются паузы; в чистом —
+            // длина как пришла с сервера (затраченное на работу либо план)
+            if (!_netTime)
+            {
+                foreach (var node in _diagram.Nodes.Where(n => n.PauseHours > 0 && n.Status != TaskStatuses.Cancelled))
+                {
+                    node.DurationHours += node.PauseHours;
+                }
+            }
             var total = Total;
             // масштаб подбирается под ширину поля: длительности бывают и минутные, и
             // многодневные, а шкала одна на всю диаграмму
@@ -822,7 +854,7 @@ else
             state += "\n" + AiPauseText.Of(L, pause);
         }
         var server = ServerTitle(node) is { Length: > 0 } s ? $" [{s}]" : "";
-        return $"{node.DisplayId}{server} {node.Title} · {Hours(node.DurationHours)}\n{state}";
+        return $"{node.DisplayId}{server} {node.Title} · {PlanFact(node)}\n{state}";
     }
 
     /// <summary>Код сервера узла (T-843-S0), как в колонке списка задач: «S1», у узла
@@ -841,6 +873,78 @@ else
         return node.RunServerId.Length > 0
             ? $"{code}->{(State.ServerCodeOf(node.RunServerId) is { Length: > 0 } run ? run : node.RunServerId)}"
             : code;
+    }
+
+    /// <summary>Режим «чистое время» (T-969-S0): паузы не показываются и не входят в длину.</summary>
+    private bool _netTime;
+
+    private async Task ToggleNetTimeAsync()
+    {
+        _netTime = !_netTime;
+        await ReloadAsync(); // длины квадратов пересчитываются от данных сервера заново
+    }
+
+    private static string Inv(double value) =>
+        value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Часы как «Ч:ММ».</summary>
+    private static string Clock(double hours)
+    {
+        var minutes = (int)Math.Round(Math.Max(hours, 0) * 60);
+        return $"{minutes / 60}:{minutes % 60:00}";
+    }
+
+    /// <summary>Факт задачи (T-969-S0): работа, в полном времени — плюс паузы.</summary>
+    private double Fact(TaskDiagramNodeDto node) => node.WorkHours + (_netTime ? 0 : node.PauseHours);
+
+    /// <summary>Текст времени «план/факт» (T-969-S0).</summary>
+    private string PlanFact(TaskDiagramNodeDto node) => $"{Clock(node.PlanHours)}/{Clock(Fact(node))}";
+
+    /// <summary>
+    /// СЕКЦИИ ПРОГРЕСС-БАРА (T-969-S0): по одной на пуск и на паузу. Ширина секции — её доля
+    /// времени: у законченного пуска — затраченное, у идущего — большее из плана и прошедшего,
+    /// у паузы — её длительность (растёт, пока пауза идёт). Заливка пуска — сплошной цвет
+    /// конечного состояния на долю «прошло/план» с резкой границей (T-971-S0); пауза — цветом состояния
+    /// «пауза», без прогресса. Пусков ещё не было — одна пустая секция плана.
+    /// </summary>
+    private List<(string Kind, double Weight, double Percent, string Fill, string Hint)> Sections(TaskDiagramNodeDto node)
+    {
+        var now = DateTime.UtcNow;
+        var list = new List<(string, double, double, string, string)>();
+        foreach (var run in node.Runs)
+        {
+            if (run.Kind == TaskRuns.Pause)
+            {
+                if (_netTime)
+                {
+                    continue;
+                }
+                var hours = run.Hours(now);
+                list.Add((run.Kind, Math.Max(hours, 0.001), 100, StatusColor(TaskStatuses.Paused),
+                    $"{State.StatusName(TaskStatuses.Paused)} {Clock(hours)}"));
+                continue;
+            }
+            var spent = run.Hours(now);
+            var open = run.End is null;
+            var plan = run.PlannedHours > 0 ? run.PlannedHours : node.PlanHours;
+            var weight = open ? Math.Max(plan, spent) : spent;
+            var percent = open ? (plan > 0 ? Math.Min(spent / plan * 100, 100) : 100) : 100;
+            var to = run.To.Length > 0 ? run.To : node.Status;
+            var from = run.From.Length > 0 ? run.From : TaskStatuses.Pending;
+            // НЕ ГРАДИЕНТ, А ПРОГРЕСС-БАР (T-971-S0): сплошной цвет конечного состояния на долю
+            // «прошло/план», граница с незаполненным остатком резкая. Двигается полоса сама:
+            // пока идёт работа, таймер диаграммы перерисовывает её от текущего времени, без
+            // работы таймер ничего не делает — картинка стоит
+            var fill = StatusColor(to);
+            var hint = $"{run.Start.ToLocalTime():dd.MM HH:mm} – {(run.End is { } e ? e.ToLocalTime().ToString("dd.MM HH:mm") : "…")}"
+                       + $" · {Clock(plan)}/{Clock(spent)} · {State.StatusName(from)} → {State.StatusName(to)}";
+            list.Add((run.Kind, Math.Max(weight, 0.001), percent, fill, hint));
+        }
+        if (list.Count == 0)
+        {
+            list.Add(("plan", 1, 0, "transparent", Clock(node.PlanHours)));
+        }
+        return list;
     }
 
     /// <summary>Время работы от начала живого задания: «1:05:33» (как в «в работе у ИИ»).</summary>

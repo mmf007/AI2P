@@ -170,3 +170,17 @@ itself is never written to the log), and what GitLab answered.
 | Unit of import | a board card | a project issue |
 | Attachments | a separate list on the card | links inside the article text |
 | Task external reference | `trello:<card id>` | `gitlab:<server>:<project>:<number>` |
+
+## Exporting a task from AI2P (the reverse of import)
+
+A task created in AI2P (it has no import link yet) can be created in the external system: the **"Export…"** button in the task card toolbar or the **"Export…"** item of the task context menu in lists. In the **"Export task"** window you pick an import source, and the **"Export"** button creates the task outside. The address of what was created becomes the task's import link — from then on it behaves like an imported task: "refresh from source" and posting results back both work. A task already linked to an external system has no export button.
+
+Where to put the task and whom to assign are set by the fields of the **"Exporting AI2P tasks"** section of the source form.
+
+### GitLab specifics
+
+- The project comes from the import fields: **server** and **project path** (`group/project`). An empty project path — export refuses.
+- **"Assignee"** — a GitLab username; a user the server does not find is simply not assigned.
+- The token needs the `api` scope (read and write), not just `read_api`.
+- The task due date goes to the issue `due_date` field.
+- **Images** from the AI2P storage are not uploaded to the issue: the link stays an AI2P server address and opens only for those who can reach that server.

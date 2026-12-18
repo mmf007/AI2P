@@ -1087,6 +1087,12 @@ public sealed class ApiClient
     /// <summary>Перенести старт задачи на сброс окна лимита (T-121).</summary>
     public Task DeferTaskAsync(string id) => Send(HttpMethod.Post, $"api/tasks/{id}/defer");
 
+    /// <summary>Галочка «оценить время» окна запуска (T-969-S0): флажок самооценки задачи
+    /// (subtree — всего несданного поддерева) перед стартом.</summary>
+    public Task SetSelfEstimateAsync(string id, bool on, bool subtree) =>
+        Send(HttpMethod.Post,
+            $"api/tasks/{id}/self-estimate?on={(on ? "true" : "false")}&subtree={(subtree ? "true" : "false")}");
+
     /// <summary>Запуск всей иерархии задачи (T-159): подзадачи снизу вверх по убыванию
     /// приоритета, корневой родитель — последним. Возвращает итог первого прохода очереди.
     /// withErrors (галочка в переспросе, T-186) — перезапускать и вставшие с ошибкой,
@@ -1412,6 +1418,16 @@ public sealed class ApiClient
         return await response.Content.ReadAsStringAsync();
     }
 
+    /// <summary>Текст файла ПАПКИ ПРОЕКТА (T-976-S0: .md открывается во встроенном читателе).
+    /// raw=true — сырой файл, без перенаправления на читатель.</summary>
+    public async Task<string> GetProjectFileTextAsync(string projectId, string path)
+    {
+        var response = await _http.GetAsync(FileLinks.Relative(new FileLink(FileLinks.Project, projectId, path))
+                                             + "&raw=true");
+        await EnsureOk(response);
+        return await response.Content.ReadAsStringAsync();
+    }
+
     /// <summary>Запись текстового файла в dataDir — редакторы профайлов и деклараций (п. 2.9).</summary>
     public Task SaveFileTextAsync(string relativePath, string text) =>
         Send(HttpMethod.Put, "api/files/text", new FileTextDto { Path = relativePath, Text = text });
@@ -1487,6 +1503,11 @@ public sealed class ApiClient
         string? sourceId = null) =>
         Post<ImportRefreshResultDto>($"api/tasks/{taskId}/import/refresh",
             new ImportRefreshDto { SourceId = sourceId });
+
+    /// <summary>Экспорт задачи во внешнюю систему (T-949-S0): адрес созданного становится
+    /// ссылкой импорта задачи.</summary>
+    public Task<TaskExportResultDto> ExportTaskAsync(string taskId, string sourceId) =>
+        Post<TaskExportResultDto>($"api/tasks/{taskId}/export", new TaskExportDto { SourceId = sourceId });
 
     /// <summary>Все файлы, на которые есть ссылки в .md задачи и чате (кнопка «все файлы»).</summary>
     public Task<List<TaskFileDto>> GetTaskFilesAsync(string taskId) =>

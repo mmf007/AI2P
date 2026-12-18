@@ -374,9 +374,13 @@ foreach ($dir in $wipe) {
 
 # -Force (T-851-S0): программный код установки переписывается ЦЕЛИКОМ — удаляется всё,
 # кроме данных пользователя (data, logs, secrets*, config*.json). Только там, где AI2P уже стоит
+# T-864-S0: certs (HttpsSelfCert) и свои файлы сертификатов рядом с config.json — тоже данные
+# пользователя: обновление 1.217 стёрло их на S1, и сервер с https не поднялся
 if ($Force -and $hasFiles -and $null -ne $oldInfo) {
-    $keepNames = @('data', 'logs', 'secrets', 'secrets.json', 'config.json', 'config.new.json')
-    @(Get-ChildItem -LiteralPath $targetDir -Force) | Where-Object { $keepNames -notcontains $_.Name } |
+    $keepNames = @('data', 'logs', 'secrets', 'secrets.json', 'config.json', 'config.new.json', 'certs')
+    $keepExt = @('.crt', '.key', '.pem', '.pfx', '.p12', '.cer')
+    @(Get-ChildItem -LiteralPath $targetDir -Force) |
+        Where-Object { $keepNames -notcontains $_.Name -and -not ($_.PSIsContainer -eq $false -and $keepExt -contains $_.Extension.ToLowerInvariant()) } |
         ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
 }
 

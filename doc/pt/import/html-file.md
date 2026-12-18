@@ -33,3 +33,15 @@ só pega o que ninguém mais reconheceu.
 ## Atualização
 
 O botão «atualizar» no cartão da tarefa relê a página pelo link de importação.
+
+## Exportar uma tarefa do AI2P (o inverso da importação)
+
+Uma tarefa criada no AI2P (ainda sem link de importação) pode ser criada no sistema externo: o botão **«Exportar…»** na barra da ficha da tarefa ou o item **«Exportar…»** do menu de contexto da tarefa nas listas. Na janela **«Exportar tarefa»** escolhe-se a fonte de importação, e o botão **«Exportar»** cria a tarefa lá fora. O endereço do que foi criado torna-se o link de importação da tarefa — a partir daí ela se comporta como uma tarefa importada: funcionam «atualizar a partir da fonte» e a publicação de resultados de volta. Uma tarefa já ligada a um sistema externo não tem botão de exportação.
+
+Onde colocar a tarefa e a quem atribuí-la definem os campos da seção **«Exportação de tarefas do AI2P»** do formulário da fonte.
+
+### Particularidades do «HTML público»
+
+- A exportação grava a página `<código da tarefa>.html` em **«Pasta para as páginas»** — caminho completo NESTE servidor. Caminho relativo não é aceito; vazio — a pasta `export` dentro da pasta da tarefa.
+- O link de importação passa a ser o endereço `file:///…` do arquivo, e «atualizar a partir da fonte» relê a mesma página.
+- As imagens da página são os mesmos links da descrição: imagens do armazenamento do AI2P não abrirão em outro computador.

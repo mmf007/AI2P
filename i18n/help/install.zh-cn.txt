@@ -31,7 +31,7 @@ AI2P — install：安装与更新发布部署包（技术规格 4.3 章）
   * 目标中已有安装    -> 更新：按 version.json 比对版本，
     替换程序文件，**用户数据不会被触动**。
 
-  永远不会被覆盖的有：data、logs、secrets.json、secrets、config.json。
+  永远不会被覆盖的有：data、logs、secrets.json、secrets、config.json、certs。
   新版本的配置以 config.new.json 的形式放在旁边 — 应用会在首次启动时合并它：
   以新配置为底（所有新参数用默认值），再覆盖上用户的工作值（ConfigMerge）。
   数据库结构也由应用在那时自行迁移。

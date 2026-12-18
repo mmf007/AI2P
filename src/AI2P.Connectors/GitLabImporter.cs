@@ -39,7 +39,7 @@ namespace AI2P.Connectors;
 ///     значит, он не попадает ни в один лог по дороге.</item>
 /// </list>
 /// </summary>
-public sealed class GitLabImporter
+public sealed partial class GitLabImporter
 {
     /// <summary>Код вида источника в справочнике импортов.</summary>
     public const string Kind = "gitlab";

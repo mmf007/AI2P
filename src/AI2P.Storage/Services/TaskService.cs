@@ -505,6 +505,10 @@ public sealed class TaskService
             serverCheckSkip: old.ExecutorIds.Concat(old.AltExecutorIds).ToHashSet());
         ApplyFlowDefaults(conn, tx, task);
         ValidateFlow(conn, tx, task);
+        // журнал пусков (T-969-S0) берётся из базы, а не из формы: форма несёт журнал,
+        // прочитанный при открытии, и затёрла бы отрезки, записанные за это время
+        task.LaunchJson = TaskRuns.OnStatus(TaskRuns.Keep(task.LaunchJson, old.LaunchJson),
+            old.Status, task.Status, task.PlannedHours, now, RunExecutor(conn, tx, task));
         var slug = ProjectSlug(conn, task.ProjectId, tx);
         task.DescriptionPath = _files.WriteTaskDescription(slug, task.DisplayId, descriptionMd);
         task.AcceptancePath = acceptanceMd.Trim().Length > 0
@@ -1338,8 +1342,11 @@ public sealed class TaskService
             return Decorate(task);
         }
 
-        Sql.Exec(conn, tx, "UPDATE tasks SET status=@status, updated_at=@updated WHERE id=@id",
-            ("@status", status), ("@updated", Sql.ToDb(now)), ("@id", taskId));
+        // журнал пусков (T-969-S0): переход закрывает отрезок работы/паузы и открывает новый
+        task.LaunchJson = TaskRuns.OnStatus(task.LaunchJson, task.Status, status, task.PlannedHours, now,
+            RunExecutor(conn, tx, task));
+        Sql.Exec(conn, tx, "UPDATE tasks SET status=@status, launch_json=@launch, updated_at=@updated WHERE id=@id",
+            ("@status", status), ("@launch", task.LaunchJson), ("@updated", Sql.ToDb(now)), ("@id", taskId));
         var oldStatus = task.Status;
         task.Status = status;
         AppendStatusChanged(conn, tx, task, oldStatus, actorId);
@@ -1796,6 +1803,57 @@ public sealed class TaskService
     }
 
     /// <summary>
+    /// Галочка «оценить время» окна запуска (T-969-S0): у повторного пуска нужна новая
+    /// оценка, поэтому перед стартом флажок самооценки ставится заново (или снимается).
+    /// <paramref name="subtree"/> — запуск иерархии: флажок получают все несданные задачи
+    /// поддерева этого сервера. Возвращает число задач, у которых флажок поставлен.
+    /// </summary>
+    public int SetSelfEstimate(string taskId, bool on, bool subtree)
+    {
+        var root = Get(taskId) ?? throw new InvalidOperationException(Loc.T("msg.apiEndpoints.15", taskId));
+        List<TaskItem> targets;
+        if (subtree)
+        {
+            using var conn = _db.Open();
+            targets = SubtreeOf(conn, [root.Id], root.IsTemplate);
+        }
+        else
+        {
+            targets = [root];
+        }
+        var count = 0;
+        foreach (var task in targets.Where(t => !TaskStatuses.Settled(t.Status) && CanWrite(t)))
+        {
+            if (SelfEstimate.IsOn(task.LaunchJson) != on)
+            {
+                SetLaunchFlag(task.Id, SelfEstimate.OffFlag, !on);
+            }
+            count++;
+        }
+        return count;
+    }
+
+    /// <summary>
+    /// САМООЦЕНКА (T-968-S0): записать задаче «Длительность (план)» в часах и снять флажок
+    /// «самооценка» (<see cref="SelfEstimate.OffFlag"/>). Остальные поля не трогаются.
+    /// </summary>
+    public void SetEstimate(string taskId, double hours)
+    {
+        using var conn = _db.Open();
+        using var tx = conn.BeginTransaction();
+        var launchJson = Sql.Scalar<string>(conn, tx,
+                             "SELECT launch_json FROM tasks WHERE id=@id", ("@id", taskId))
+                         ?? throw new InvalidOperationException(Loc.T("msg.apiEndpoints.15", taskId));
+        Sql.Exec(conn, tx,
+            "UPDATE tasks SET planned_hours=@hours, launch_json=@launch, updated_at=@now WHERE id=@id",
+            ("@hours", Math.Round(Math.Max(hours, 0.01), 2)),
+            // оценка идёт и в план ИДУЩЕГО пуска (T-969-S0): у повторного пуска оценка своя
+            ("@launch", TaskRuns.SetOpenPlan(SelfEstimate.With(launchJson, false), Math.Round(Math.Max(hours, 0.01), 2))),
+            ("@now", Sql.ToDb(DateTime.UtcNow)), ("@id", taskId));
+        tx.Commit();
+    }
+
+    /// <summary>
     /// РЕЖИМ ЗАПУСКА задачи в launch_json (ТЗ п. 2.1): manual / auto / schedule.
     /// Остальные поля launch_json не трогаются.
     ///
@@ -2184,8 +2242,12 @@ public sealed class TaskService
     /// СДАННАЯ задача (проверка, готово, отмена — <see cref="TaskStatuses.Settled"/>) в список
     /// не попадает вовсе, даже если у неё осталась открытая очередь иерархии или перенесённый
     /// старт: работы агента по ней уже нет, а человек видел бы её тут «на паузе» и не понимал,
-    /// почему в карточке стоит «проверка» (T-2-S0). Живое задание — исключение: агент занят
-    /// задачей прямо сейчас, что бы ни стояло у неё в статусе.
+    /// почему в карточке стоит «проверка» (T-2-S0). Задание в очереди или в работе —
+    /// исключение: агент занят задачей прямо сейчас, что бы ни стояло у неё в статусе.
+    /// А вот задание на ПАУЗЕ (waiting_human) у сданной задачи исключением не служит
+    /// (T-878-S0): агент им не занят, и если оно не закрылось — например, задача принадлежит
+    /// другому серверу и заявка на остановку до него не дошла, — человек, сам поставивший
+    /// «готово» и нажавший «остановить», видел бы её здесь «на паузе» вечно.
     ///
     /// Отбор идёт по ПОСЛЕДНЕМУ заданию задачи: оно и говорит, чей это агент и когда он взялся
     /// за работу. Фильтра у представления нет — сюда попадают задачи всех проектов и всех
@@ -2208,7 +2270,9 @@ public sealed class TaskService
             LEFT JOIN executors je ON je.id = j.executor_id
             WHERE t.deleted_at IS NULL AND t.is_template = 0
               AND (
-                    (je.kind = 'ai' AND j.state IN ('queued','running','waiting_human'))
+                    (je.kind = 'ai' AND j.state IN ('queued','running'))
+                    OR (je.kind = 'ai' AND j.state = 'waiting_human'
+                        AND t.status NOT IN ('review','done','cancelled'))
                     OR (t.status NOT IN ('review','done','cancelled') AND t.launch_json LIKE '%startAfter%')
                     OR (t.status NOT IN ('review','done','cancelled')
                         AND t.launch_json LIKE '%{HierarchyFlag}%')
@@ -2448,8 +2512,29 @@ public sealed class TaskService
             // отметка о замене исполнителя (T-221), иначе назначенный
             var executorId = (lastExecutor.Length > 0 ? lastExecutor : task.ActualExecutorId)
                 ?? task.ExecutorIds.FirstOrDefault() ?? "";
+            // ПУСКИ И ПАУЗЫ (T-969-S0): журнал launch_json; у задач, работавших до журнала, —
+            // задания (каждое — пуск, пауз между ними не знаем)
+            var runs = TaskRuns.Read(task.LaunchJson);
+            if (runs.Count == 0)
+            {
+                runs = taskJobs.Select((j, i) => new TaskRun
+                {
+                    Start = j.Started,
+                    End = j.Finished ?? (active && i == taskJobs.Count - 1 ? null : j.Started),
+                    Kind = TaskRuns.Work,
+                    From = TaskStatuses.Pending,
+                    To = j.Finished is null && active && i == taskJobs.Count - 1 ? "" : task.Status,
+                    PlannedHours = task.PlannedHours ?? 0,
+                }).ToList();
+            }
+            var workHours = runs.Where(r => r.Kind == TaskRuns.Work).Sum(r => r.Hours(now));
+            var pauseHours = runs.Where(r => r.Kind == TaskRuns.Pause).Sum(r => r.Hours(now));
             dto.Nodes.Add(new TaskDiagramNodeDto
             {
+                Runs = runs,
+                PlanHours = planned,
+                WorkHours = workHours,
+                PauseHours = pauseHours,
                 Id = task.Id,
                 DisplayId = task.DisplayId,
                 Title = task.Title,
@@ -3091,6 +3176,32 @@ public sealed class TaskService
             """, r => r.S("tag"))
             .OrderBy(t => t, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
+    }
+
+    /// <summary>
+    /// ИСПОЛНИТЕЛЬ ОТРЕЗКА ЖУРНАЛА ПУСКОВ (T-973-S0): кто делает задачу в момент смены статуса —
+    /// исполнитель живого задания (он бывает и запасным, T-221), иначе отметка о замене
+    /// исполнителя, иначе первый назначенный.
+    /// </summary>
+    private static string RunExecutor(SqliteConnection conn, SqliteTransaction? tx, TaskItem task)
+    {
+        var live = Sql.Query(conn, tx, """
+            SELECT executor_id FROM jobs
+            WHERE task_id=@id AND state IN ('queued','running','waiting_human')
+            ORDER BY created_at DESC LIMIT 1
+            """, r => r.S("executor_id"), ("@id", task.Id)).FirstOrDefault();
+        if (!string.IsNullOrEmpty(live))
+        {
+            return live;
+        }
+        if (!string.IsNullOrEmpty(task.ActualExecutorId))
+        {
+            return task.ActualExecutorId;
+        }
+        return task.ExecutorIds.FirstOrDefault()
+               ?? Sql.Query(conn, tx, "SELECT executor_id FROM task_executors WHERE task_id=@id",
+                   r => r.S("executor_id"), ("@id", task.Id)).FirstOrDefault()
+               ?? "";
     }
 
     private static void LoadLinks(SqliteConnection conn, TaskItem task, SqliteTransaction? tx = null)

@@ -38,6 +38,7 @@ key, why a model may be inactive and how to create your own record.
 * [Gemini-4-Argon](Gemini-4-Argon.md) — Google, through an OpenAI-compatible layer
 * [Gemini-4-Carbon](Gemini-4-Carbon.md) — Google, a context of 1,048,576 tokens, $2.00 / $10.00 per 1M, skill scores 91-96
 * [Gemini-4-Hydrogen](Gemini-4-Hydrogen.md) — Google, a context of 1,048,576 tokens, $1.50 / $7.50 per 1M, skill scores 88-91
+* [Gemini-4-Neon](Gemini-4-Neon.md) — Google, a context of 1,048,576 tokens, $3.00 / $15.00 per 1M, skill scores 89-94
 * [Gemini-Omni-Flash](Gemini-Omni-Flash.md) — text into an 8-second video with sound, skills `video-generate` 91
 * [GigaChat-3.5-Ultra](GigaChat-3.5-Ultra.md) — Sber, Russia; OpenAI-compatible
 * [GLM-5.2](GLM-5.2.md) — Z.ai / Zhipu, OpenAI-compatible
@@ -49,11 +50,15 @@ key, why a model may be inactive and how to create your own record.
 * [GPT-6-Sol](GPT-6-Sol.md) — the OpenAI API, OpenAI-compatible
 * [GPT-6.1-Sol](GPT-6.1-Sol.md) — the OpenAI API, OpenAI-compatible
 * [GPT-6.1-Terra](GPT-6.1-Terra.md) — the OpenAI API, OpenAI-compatible
+* [GPT-6.2-Astra](GPT-6.2-Astra.md) — OpenAI, a context of 1,050,000 tokens, $8.00 / $40.00 per 1M, skill scores 94-98
+* [GPT-6.2-Sol](GPT-6.2-Sol.md) — OpenAI, a context of 1,050,000 tokens, $2.00 / $10.00 per 1M, skill scores 92-97
+* [GPT-6.3-Astra](GPT-6.3-Astra.md) — OpenAI, a context of 1,050,000 tokens, $8.00 / $40.00 per 1M, skill scores 94-98
 * [GPT-Image-2.5](GPT-Image-2.5.md) — text into an image, billed by tokens, skills `image-generate` 97, `image-text` 96, `image-photo` 95, `image-concept` 92
 * [GPT-Image-2](GPT-Image-2.md) — text into an image, billed by tokens, skills `image-generate` 96, `image-text` 95, `image-photo` 94, `image-concept` 90
 * [Grok-4.6](Grok-4.6.md) — the xAI API, OpenAI-compatible
 * [Grok-4.7](Grok-4.7.md) — the xAI API, OpenAI-compatible
 * [Ideogram-4.5](Ideogram-4.5.md) — text into an image, the best in-frame typography of the reference after Nano Banana, skills `image-text` 96, `image-generate` 92, `image-concept` 91, `image-photo` 87
+* [Inkling-2-Mini](Inkling-2-Mini.md) — Thinking Machines, a context of 1,048,576 tokens, $0.06 / $0.24 per 1M, skill scores 78-83
 * [Inkling-2-Small](Inkling-2-Small.md) — Thinking Machines, a context of 1,048,576 tokens, $0.30 / $1.00 per 1M, skill scores 81-86
 * [Inkling-975B](Inkling-975B.md) — Thinking Machines, through the OpenRouter gateway
 * [Kandinsky-6.0-Pro](Kandinsky-6.0-Pro.md) — text into a 5-second video with sound, skills `video-generate` 90
@@ -61,6 +66,7 @@ key, why a model may be inactive and how to create your own record.
 * [Kimi-K3](Kimi-K3.md) — Moonshot AI, OpenAI-compatible
 * [Kling-3.0](Kling-3.0.md) — a picture into a video with sound, up to 15 seconds, skills `video-animate` 93
 * [Ling-3.0-Flash](Ling-3.0-Flash.md) — Ant Group, through the OpenRouter gateway
+* [Ling-3.2-Air](Ling-3.2-Air.md) — Ant Group (inclusionAI), a context of 262,144 tokens, $0.50 / $1.00 per 1M, skill scores 77-85
 * [Meshy-7.1](Meshy-7.1.md) — text into a game-ready 3D model, skills `3d-generate` 89
 * [Meshy-7](Meshy-7.md) — text into a game-ready 3D model, skills `3d-generate` 87
 * [MiniMax-H3-Max](MiniMax-H3-Max.md) — text into a video up to 15 seconds, skills `video-generate` 92
@@ -111,6 +117,7 @@ key, why a model may be inactive and how to create your own record.
 * [Qwen3.5-4B-Local](Qwen3.5-4B-Local.md) — light text work and data analysis, skill scores 62-74
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — code and texts, skill scores 75–82
 * [Qwen3.6-35B-A3B-Local](Qwen3.6-35B-A3B-Local.md) — code and texts, skill scores 72–80
+* [Qwen4-35B-A3B-Local](Qwen4-35B-A3B-Local.md) — code and texts, skill scores 78–85
 * [Qwen3.8-27B-Local](Qwen3.8-27B-Local.md) — code and texts, skill scores 80–87
 
 **Local media models (video, images, audio and 3D)**

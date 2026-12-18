@@ -75,6 +75,13 @@
                      OnClick="@(() => RunAsync("files"))">@L["task.files"]</MudMenuItem>
         <MudMenuItem Icon="@Icons.Material.Filled.Link"
                      OnClick="@(() => RunAsync("link"))">@L["task.link"]</MudMenuItem>
+        @* экспорт во внешнюю систему (T-949-S0): только у задачи, ещё не связанной
+           с источником, — у импортированной есть «обновить из источника» *@
+        @if (!Item.IsTemplate && string.IsNullOrWhiteSpace(Item.ImportUrl))
+        {
+            <MudMenuItem Icon="@Icons.Material.Filled.IosShare" Disabled="@(!CanAct)" data-task-export="1"
+                         OnClick="@(() => RunAsync("export"))">@L["task.export.menu"]</MudMenuItem>
+        }
         <MudMenuItem Icon="@Icons.Material.Filled.Delete" Disabled="@(!CanAct)"
                      OnClick="@(() => RunAsync("delete"))">@L["common.delete"]</MudMenuItem>
     </MudMenu>
@@ -95,6 +102,10 @@
         <MudText Typo="Typo.caption" Class="mud-text-secondary">
             @L["task.startHierarchy.withNeedsFix.hint"]
         </MudText>
+        @* новая оценка времени у повторного пуска (T-969-S0) *@
+        <MudCheckBox T="bool" @bind-Value="_estimate" Dense="true" Class="mt-2"
+                     Color="Color.Primary" Label="@L["task.start.estimate"]" />
+        <MudText Typo="Typo.caption" Class="mud-text-secondary">@L["task.start.estimate.hint"]</MudText>
     </MessageContent>
 </MudMessageBox>
 
@@ -119,6 +130,7 @@
     private MudMessageBox _hierarchyBox = default!;
     private bool _withErrors;
     private bool _withNeedsFix;
+    private bool _estimate = true;
 
     private bool CanAct => State.CanEdit && !Item.IsReadOnly;
 
@@ -168,6 +180,17 @@
                 case "copy":
                     await CopyAsync();
                     return;
+                case "export":
+                {
+                    var export = new DialogParameters<TaskExportDialog> { { d => d.TaskId, Item.Id } };
+                    var dialog = await Dialogs.ShowAsync<TaskExportDialog>(L["task.export.title"], export,
+                        new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+                    if (await dialog.Result is not { Canceled: false })
+                    {
+                        return;
+                    }
+                    break;
+                }
                 case "hierarchy":
                     await StartHierarchyAsync();
                     break;
@@ -359,6 +382,7 @@
     {
         _withErrors = false;
         _withNeedsFix = false;
+        _estimate = true;
         if (await _hierarchyBox.ShowAsync() != true)
         {
             return;
@@ -372,6 +396,7 @@
                 request.AlreadyRunning || request.AlreadyRequested ? Severity.Info : Severity.Success);
             return;
         }
+        await Api.SetSelfEstimateAsync(Item.Id, _estimate, subtree: true);
         var run = await Api.StartHierarchyAsync(Item.Id, _withErrors, _withNeedsFix);
         if (run.Stopped)
         {

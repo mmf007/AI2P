@@ -432,8 +432,12 @@ public sealed class AiModelAndExecutorTests : IDisposable
         //   Claude-Fable-5.2, Gemini-4-Carbon, Gemini-4-Hydrogen, Inkling-2-Small, Muse-Ember — текст)
         // + 1 запись актуализации справочника по рынку (T-767-S0, сверка 17.11.2026:
         //   Qwen4-Max — текст)
+        // + 5 записей актуализации справочника по рынку (T-952-S0, сверка 07.12.2026:
+        //   GPT-6.2-Astra, GPT-6.2-Sol, Gemini-4-Neon, Inkling-2-Mini, Ling-3.2-Air — текст)
+        // + 2 записи актуализации справочника по рынку (T-959-S0, сверка 14.12.2026:
+        //   GPT-6.3-Astra — текст, Qwen4-35B-A3B-Local — локальная llama.cpp)
         // — точный состав проверяет T214Tests
-        Assert.Equal(122, models.Count);
+        Assert.Equal(129, models.Count);
         Assert.All(models, m => Assert.False(m.IsCustom));           // из дистрибутива
         var claude = models.Single(m => m.Name == "Claude-Fable-5");
         Assert.Equal($"models/profile_{claude.Id}.json", claude.ProfilePath);

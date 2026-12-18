@@ -34,7 +34,7 @@ O QUE FAZ
     version.json, os arquivos do programa são substituídos e os DADOS DO USUÁRIO NÃO
     SÃO TOCADOS.
 
-  Nunca são sobrescritos: data, logs, secrets.json, secrets, config.json.
+  Nunca são sobrescritos: data, logs, secrets.json, secrets, config.json, certs.
   A configuração da nova versão é colocada ao lado como config.new.json — o aplicativo
   a mescla no primeiro início: a base é a nova (todos os parâmetros novos com padrões)
   e por cima ficam os valores de trabalho do usuário (ConfigMerge). A estrutura do banco

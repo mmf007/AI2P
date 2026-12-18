@@ -19,6 +19,7 @@ computador** e não são replicados.
 * [editor.resolve](editor.resolve.md) — DaVinci Resolve (OTIO)
 * [editor.shotcut](editor.shotcut.md) — Shotcut / Kdenlive (MLT XML)
 * [editor.vscode](editor.vscode.md) — Plugin VS Code
+* [model.dinov2](model.dinov2.md) — DINOv2 (Meta) — o plugin `model.dinov2`
 * [saas.wix](saas.wix.md) — Wix — plugin `saas.wix`
 * [tool.ffmpeg](tool.ffmpeg.md) — Conversor de vídeo (ffmpeg) — plugin `tool.ffmpeg`
 * [trainer.musubi](trainer.musubi.md) — Musubi Tuner (LoRA) — o plugin `trainer.musubi`

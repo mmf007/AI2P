@@ -39,6 +39,7 @@ chave, por que um modelo às vezes fica inativo e como criar um registro própri
 * [Gemini-4-Argon](Gemini-4-Argon.md) — Google, por uma camada compatível com OpenAI
 * [Gemini-4-Carbon](Gemini-4-Carbon.md) — Google, contexto de 1 048 576 tokens, 2,00 $ / 10,00 $ por 1 M, pontuações 91-96
 * [Gemini-4-Hydrogen](Gemini-4-Hydrogen.md) — Google, contexto de 1 048 576 tokens, 1,50 $ / 7,50 $ por 1 M, pontuações 88-91
+* [Gemini-4-Neon](Gemini-4-Neon.md) — Google, contexto de 1 048 576 tokens, 3,00 $ / 15,00 $ por 1 M, pontuações 89-94
 * [Gemini-Omni-Flash](Gemini-Omni-Flash.md) — texto → vídeo com som, 8 segundos, habilidades `video-generate` 91
 * [GigaChat-3.5-Ultra](GigaChat-3.5-Ultra.md) — Sber, Rússia; compatível com OpenAI
 * [GLM-5.2](GLM-5.2.md) — Z.ai / Zhipu, compatível com OpenAI
@@ -50,11 +51,15 @@ chave, por que um modelo às vezes fica inativo e como criar um registro própri
 * [GPT-6-Sol](GPT-6-Sol.md) — API da OpenAI, compatível com OpenAI
 * [GPT-6.1-Sol](GPT-6.1-Sol.md) — API da OpenAI, compatível com OpenAI
 * [GPT-6.1-Terra](GPT-6.1-Terra.md) — API da OpenAI, compatível com OpenAI
+* [GPT-6.2-Astra](GPT-6.2-Astra.md) — OpenAI, contexto de 1 050 000 tokens, 8,00 $ / 40,00 $ por 1 M, pontuações 94-98
+* [GPT-6.2-Sol](GPT-6.2-Sol.md) — OpenAI, contexto de 1 050 000 tokens, 2,00 $ / 10,00 $ por 1 M, pontuações 92-97
+* [GPT-6.3-Astra](GPT-6.3-Astra.md) — OpenAI, contexto de 1 050 000 tokens, 8,00 $ / 40,00 $ por 1 M, pontuações 94-98
 * [GPT-Image-2.5](GPT-Image-2.5.md) — texto → imagem, cobrança por tokens, habilidades `image-generate` 97, `image-text` 96, `image-photo` 95, `image-concept` 92
 * [GPT-Image-2](GPT-Image-2.md) — texto → imagem, cobrança por tokens, habilidades `image-generate` 96, `image-text` 95, `image-photo` 94, `image-concept` 90
 * [Grok-4.6](Grok-4.6.md) — API da xAI, compatível com OpenAI
 * [Grok-4.7](Grok-4.7.md) — API da xAI, compatível com OpenAI
 * [Ideogram-4.5](Ideogram-4.5.md) — texto → imagem, a melhor tipografia no quadro do catálogo depois do Nano Banana, habilidades `image-text` 96, `image-generate` 92, `image-concept` 91, `image-photo` 87
+* [Inkling-2-Mini](Inkling-2-Mini.md) — Thinking Machines, contexto de 1 048 576 tokens, 0,06 $ / 0,24 $ por 1 M, pontuações 78-83
 * [Inkling-2-Small](Inkling-2-Small.md) — Thinking Machines, contexto de 1 048 576 tokens, 0,30 $ / 1,00 $ por 1 M, pontuações 81-86
 * [Inkling-975B](Inkling-975B.md) — Thinking Machines, por meio do gateway OpenRouter
 * [Kandinsky-6.0-Pro](Kandinsky-6.0-Pro.md) — texto → vídeo de 5 segundos com som, habilidades `video-generate` 90
@@ -62,6 +67,7 @@ chave, por que um modelo às vezes fica inativo e como criar um registro própri
 * [Kimi-K3](Kimi-K3.md) — Moonshot AI, compatível com OpenAI
 * [Kling-3.0](Kling-3.0.md) — imagem → vídeo com som, até 15 segundos, habilidades `video-animate` 93
 * [Ling-3.0-Flash](Ling-3.0-Flash.md) — Ant Group, por meio do gateway OpenRouter
+* [Ling-3.2-Air](Ling-3.2-Air.md) — Ant Group (inclusionAI), contexto de 262 144 tokens, 0,50 $ / 1,00 $ por 1 M, pontuações 77-85
 * [Meshy-7.1](Meshy-7.1.md) — texto → modelo 3D pronto para jogo, habilidades `3d-generate` 89
 * [Meshy-7](Meshy-7.md) — texto → modelo 3D pronto para jogo, habilidades `3d-generate` 87
 * [MiniMax-H3-Max](MiniMax-H3-Max.md) — texto → vídeo de até 15 segundos, habilidades `video-generate` 92
@@ -112,6 +118,7 @@ chave, por que um modelo às vezes fica inativo e como criar um registro própri
 * [Muse-Glimmer-30B-Local](Muse-Glimmer-30B-Local.md) — textos e código, notas de habilidade de 73 a 80
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — código e textos, notas de habilidade de 75 a 82
 * [Qwen3.6-35B-A3B-Local](Qwen3.6-35B-A3B-Local.md) — código e textos, notas de habilidade de 72 a 80
+* [Qwen4-35B-A3B-Local](Qwen4-35B-A3B-Local.md) — código e textos, notas de habilidade de 78 a 85
 * [Qwen3.8-27B-Local](Qwen3.8-27B-Local.md) — código e textos, notas de habilidade de 80 a 87
 
 **Modelos locais de mídia (vídeo, imagens, som e 3D)**

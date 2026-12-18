@@ -277,6 +277,41 @@ public static class Upgrade
                         retired);
                 }
             }),
+
+        // T-952-S0: обход рынка 07.12.2026 добавил в AiModelService.RetiredSeedModels записи
+        // GPT-5.6-Sol и GPT-5.6-Terra — после версии 5.6 у OpenAI вышли GPT-6, 6.1 и 6.2, то
+        // есть три более старших версии семейства. Шаг 143 уже выполнен, поэтому свой номер
+        new Step(218, "погасить записи справочника моделей, устаревшие к версии 1.218",
+            registry =>
+            {
+                var retired = 0;
+                foreach (var org in registry.Orgs.List(includeInactive: true))
+                {
+                    retired += registry.Context(org).Models.RetireOutdatedSeedModels();
+                }
+                if (retired > 0)
+                {
+                    Log.Information("AI2P: погашено устаревших записей справочника моделей: {Count}",
+                        retired);
+                }
+            }),
+
+        // T-959-S0: обход рынка 14.12.2026 добавил в RetiredSeedModels GPT-6 (Astra/Sol/Luna) —
+        // вышли 6.1, 6.2, 6.3 — и Qwen3.6-35B-A3B-Local / Qwen3.6-27B-Local — вышли 3.7, 3.8, 4.
+        new Step(220, "погасить записи справочника моделей, устаревшие к версии 1.220",
+            registry =>
+            {
+                var retired = 0;
+                foreach (var org in registry.Orgs.List(includeInactive: true))
+                {
+                    retired += registry.Context(org).Models.RetireOutdatedSeedModels();
+                }
+                if (retired > 0)
+                {
+                    Log.Information("AI2P: погашено устаревших записей справочника моделей: {Count}",
+                        retired);
+                }
+            }),
     ];
 
     /// <summary>

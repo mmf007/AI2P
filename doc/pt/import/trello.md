@@ -148,3 +148,17 @@ tarefa por URL»**:
 Aos agentes de IA a mesma ação está disponível pela ferramenta `import_task_from_url` (código da
 ação `AI2P.Tasks.ImportFromUrl` — as regras de segurança deny/confirm são aplicadas como de
 costume).
+
+## Exportar uma tarefa do AI2P (o inverso da importação)
+
+Uma tarefa criada no AI2P (ainda sem link de importação) pode ser criada no sistema externo: o botão **«Exportar…»** na barra da ficha da tarefa ou o item **«Exportar…»** do menu de contexto da tarefa nas listas. Na janela **«Exportar tarefa»** escolhe-se a fonte de importação, e o botão **«Exportar»** cria a tarefa lá fora. O endereço do que foi criado torna-se o link de importação da tarefa — a partir daí ela se comporta como uma tarefa importada: funcionam «atualizar a partir da fonte» e a publicação de resultados de volta. Uma tarefa já ligada a um sistema externo não tem botão de exportação.
+
+Onde colocar a tarefa e a quem atribuí-la definem os campos da seção **«Exportação de tarefas do AI2P»** do formulário da fonte.
+
+### Particularidades do Trello
+
+- **«Quadro para exportação»** — o mais seguro é indicar o **link completo do quadro**, como na barra de endereços do navegador: `https://trello.com/b/<código>/<nome-do-quadro>`. Do link é tirado o código curto do quadro, e o quadro é encontrado mesmo que a conta do token não seja membro dele, apenas do espaço de trabalho. O nome do quadro também serve, mas deve ser o nome do quadro, não de uma coluna. Vazio — o quadro do filtro de importação.
+- **«Lista (coluna)»** — nome de uma coluna desse quadro; vazio — a primeira coluna à esquerda. Não coloque a coluna no campo do quadro — dará o erro «quadro não encontrado».
+- **«Atribuir a»** — nome de usuário do Trello (com ou sem `@`); vazio — o cartão fica sem membros.
+- O prazo da tarefa vira o prazo do cartão; a descrição e os critérios de aceitação, a descrição do cartão (o Trello corta em 16 384 caracteres).
+- **Imagens.** As imagens da descrição guardadas no AI2P (coladas no editor, arquivos da tarefa e do projeto) não abrem de fora. Por isso, na exportação, cada imagem assim é enviada como **anexo do cartão**, e o link na descrição é trocado pelo endereço do anexo. Imagens externas (já com endereço na internet) ficam como estão. Se o arquivo da imagem não for encontrado neste servidor, o link não muda.

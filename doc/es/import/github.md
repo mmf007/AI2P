@@ -192,3 +192,17 @@ valor en sí no se escribe nunca en el registro) y qué respuesta ha devuelto Gi
   límite, se ve en el registro.
 * Se admite **github.com**. GitHub Enterprise con su propia dirección de servidor no se admite por
   ahora.
+
+## Exportar una tarea desde AI2P (el reverso de la importación)
+
+Una tarea creada en AI2P (todavía sin enlace de importación) puede crearse en el sistema externo: el botón **«Exportar…»** de la barra de la ficha de la tarea o la opción **«Exportar…»** del menú contextual de la tarea en las listas. En la ventana **«Exportar tarea»** se elige la fuente de importación y el botón **«Exportar»** crea la tarea fuera. La dirección de lo creado pasa a ser el enlace de importación de la tarea: desde entonces se comporta como una tarea importada — funcionan «actualizar desde la fuente» y la publicación de resultados de vuelta. Una tarea ya vinculada a un sistema externo no tiene botón de exportación.
+
+Dónde colocar la tarea y a quién asignarla lo definen los campos de la sección **«Exportación de tareas de AI2P»** del formulario de la fuente.
+
+### Particularidades de GitHub
+
+- **«Repositorio para exportar»** — estrictamente `propietario/repositorio`, p. ej. `octocat/hello-world` (ni un enlace ni solo un nombre). Vacío — el propietario y el filtro de la importación, si el filtro es el nombre de un solo repositorio.
+- **«Asignar a»** — login de GitHub; el usuario debe tener acceso al repositorio, si no GitHub omite la asignación sin avisar.
+- El token necesita permiso de escritura de issues (`Issues: Read and write` en un token de permisos detallados).
+- La fecha límite no se envía: las issues de GitHub no tienen ese campo.
+- Las **imágenes** del almacenamiento de AI2P no se suben a la issue (GitHub no tiene API para subir imágenes): el enlace sigue apuntando al servidor AI2P y solo se abre para quien ve ese servidor.
