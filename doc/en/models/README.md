@@ -118,6 +118,10 @@ key, why a model may be inactive and how to create your own record.
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — code and texts, skill scores 75–82
 * [Qwen3.6-35B-A3B-Local](Qwen3.6-35B-A3B-Local.md) — code and texts, skill scores 72–80
 * [Qwen4-35B-A3B-Local](Qwen4-35B-A3B-Local.md) — code and texts, skill scores 78–85
+* [DINOv2-ViT-S-14](DINOv2-ViT-S-14.md) — DINOv2 weights for the model.dinov2 plugin: image features, 384-d vector
+* [DINOv2-ViT-B-14](DINOv2-ViT-B-14.md) — DINOv2 weights for the model.dinov2 plugin: image features, 768-d vector
+* [DINOv2-ViT-L-14](DINOv2-ViT-L-14.md) — DINOv2 weights for the model.dinov2 plugin: image features, 1024-d vector
+* [DINOv2-ViT-g-14](DINOv2-ViT-g-14.md) — DINOv2 weights for the model.dinov2 plugin: image features, 1536-d vector
 * [Qwen3.8-27B-Local](Qwen3.8-27B-Local.md) — code and texts, skill scores 80–87
 
 **Local media models (video, images, audio and 3D)**

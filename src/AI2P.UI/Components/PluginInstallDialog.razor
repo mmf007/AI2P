@@ -150,7 +150,7 @@
                                                 <MudTooltip Text="@L["plugins.install"]">
                                                     <MudIconButton Icon="@Icons.Material.Filled.Download"
                                                                    Size="Size.Small" Color="Color.Primary"
-                                                                   Disabled="@(!CanEdit || _busy || item.Ok)"
+                                                                   Disabled="@(!CanEdit || _busy || (item.Ok && !HasNewChoice) || NeedChoice)"
                                                                    data-plugini-install="@item.Id"
                                                                    OnClick="@(() => InstallAsync(item))" />
                                                 </MudTooltip>
@@ -202,6 +202,90 @@
                             <MudText Typo="Typo.caption" Class="d-block" Style="opacity:.75;">
                                 @item.Name: @item.Hint
                             </MudText>
+                        }
+                    </div>
+                }
+                @* --- ВЕСА МОДЕЛЕЙ ПЛАГИНА (T-993-S0) ---
+                   Скачиваются ЗДЕСЬ, вместе с программой, а не потом в задаче: такие установки
+                   запускают и уходят от компьютера. Выбрать надо хотя бы одну модель. *@
+                @if (_data.Models.Count > 0)
+                {
+                    <div data-plugini-block="models">
+                        <MudText Typo="Typo.subtitle1">@L["plugins.models"]</MudText>
+                        <MudSimpleTable Dense="true">
+                            <thead>
+                                <tr>
+                                    <th style="width:1%;"></th>
+                                    <th>@L["plugins.model"]</th>
+                                    <th style="text-align:right;">@L["install.size"]</th>
+                                    <th style="text-align:right;">@L["install.downloaded"]</th>
+                                    <th>@L["install.state"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var m in _data.Models)
+                                {
+                                    <tr data-plugini-model-row="@m.Name">
+                                        <td>
+                                            <MudCheckBox T="bool" Dense="true" Size="Size.Small"
+                                                         Value="@(m.Done || _chosen.Contains(m.Id))"
+                                                         Disabled="@(m.Done || m.Running || !CanEdit || _busy)"
+                                                         ValueChanged="@(v => Choose(m.Id, v))"
+                                                         data-plugini-model-pick="@m.Name" />
+                                        </td>
+                                        <td>
+                                            @m.Name
+                                            @if (m.Running)
+                                            {
+                                                <MudProgressCircular Size="Size.Small" Indeterminate="true"
+                                                                     Class="ml-2" Style="vertical-align: middle;" />
+                                            }
+                                        </td>
+                                        <td style="text-align:right; white-space:nowrap;">
+                                            @(m.Size > 0 ? Units.Bytes(m.Size) : "—")
+                                        </td>
+                                        <td style="text-align:right; white-space:nowrap;">
+                                            @(m.Downloaded > 0 ? Units.Bytes(m.Downloaded) : "—")
+                                        </td>
+                                        <td style="white-space:nowrap;" data-plugini-model-state="@m.Name">
+                                            @(m.Done ? L["plugins.model.done"]
+                                                : m.Running ? L["plugins.model.running"]
+                                                : m.Downloaded > 0 ? L["plugins.model.partial"]
+                                                : L["plugins.model.missing"])
+                                        </td>
+                                    </tr>
+                                    @if (m.Error.Length > 0)
+                                    {
+                                        <tr>
+                                            <td colspan="5">
+                                                <MudText Typo="Typo.caption" Color="Color.Error">@m.Name: @m.Error</MudText>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </MudSimpleTable>
+                        @foreach (var m in _data.Models.Where(x => x.Running || x.Downloaded > 0 && !x.Done))
+                        {
+                            <MudProgressLinear Class="mt-2" Size="Size.Large" Rounded="true" Color="Color.Primary"
+                                               Value="@(m.Size > 0 ? Math.Clamp(100.0 * m.Downloaded / m.Size, 0, 100) : 0)">
+                                <MudText Typo="Typo.caption">@m.Name — @((int)(m.Size > 0 ? Math.Clamp(100.0 * m.Downloaded / m.Size, 0, 100) : 0))%</MudText>
+                            </MudProgressLinear>
+                        }
+                        <MudText Typo="Typo.caption" Class="d-block mt-1"
+                                 Color="@(NeedChoice ? Color.Warning : Color.Default)"
+                                 Style="opacity:.85;" data-plugini-models-hint="1">
+                            @(NeedChoice ? L["plugins.models.none"] : L["plugins.models.hint"])
+                        </MudText>
+                        @if (HasNewChoice && _data.SoftwareItems.All(i => i.Ok || i.Running))
+                        {
+                            @* программа уже стоит (или ставится) — докачать только выбранные веса *@
+                            <MudButton Class="mt-1" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.Download" Disabled="@(!CanEdit || _busy)"
+                                       data-plugini-models-install="1"
+                                       OnClick="@(() => InstallAsync(_data.SoftwareItems.FirstOrDefault()))">
+                                @L["plugins.models.install"]
+                            </MudButton>
                         }
                     </div>
                 }
@@ -329,12 +413,40 @@
         }
     }
 
-    private async Task InstallAsync(PluginSoftwareItemDto item)
+    /// <summary>Отмеченные человеком веса моделей (T-993-S0): id записей справочника.</summary>
+    private readonly HashSet<string> _chosen = [];
+
+    private void Choose(string id, bool on)
+    {
+        if (on)
+        {
+            _chosen.Add(id);
+        }
+        else
+        {
+            _chosen.Remove(id);
+        }
+    }
+
+    /// <summary>Отмечены веса, которых на диске ещё нет и которые не качаются.</summary>
+    private bool HasNewChoice => _data is not null
+        && _data.Models.Any(m => _chosen.Contains(m.Id) && !m.Done && !m.Running);
+
+    /// <summary>У плагина есть модели, ни одна не скачана и не качается, и ни одна не
+    /// отмечена — ставить нельзя: без весов плагин не посчитает ничего.</summary>
+    private bool NeedChoice => _data is not null && _data.Models.Count > 0
+        && !_data.Models.Any(m => m.Done || m.Running) && _chosen.Count == 0;
+
+    private async Task InstallAsync(PluginSoftwareItemDto? item)
     {
         _busy = true;
         try
         {
-            _data = await Api.StartPluginInstallAsync(Code, L.Lang, item.Id);
+            var models = (_data?.Models ?? [])
+                .Where(m => _chosen.Contains(m.Id) && !m.Done && !m.Running)
+                .Select(m => m.Id).ToList();
+            _data = await Api.StartPluginInstallAsync(Code, L.Lang, item?.Id ?? "", models);
+            _chosen.Clear();
             _changed = true;
             _ = PollAsync();
         }

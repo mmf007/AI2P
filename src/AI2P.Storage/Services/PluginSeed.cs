@@ -1849,9 +1849,16 @@ public static class PluginSeed
     /// <summary>
     /// ПРОГРАММА ВЫЧИСЛЕНИЯ ПРИЗНАКОВ DINOv2 (T-983-S0) — подаётся питону ключом <c>-c</c>
     /// прямо из манифеста: отдельного файла скрипта, который пришлось бы ставить и обновлять,
-    /// нет. Аргументы: id модели HuggingFace, вход (файл или папка картинок), файл результата
-    /// JSON, устройство (auto|cuda|cpu). Результат: вектор CLS и среднее по патчам у каждой
-    /// картинки плюс матрица косинусной близости CLS между всеми картинками.
+    /// нет. Аргументы: id модели HuggingFace (только для подписи), КАТАЛОГ ВЕСОВ (с T-987-S0 —
+    /// каталог записи справочника моделей, <c>{modelDir}</c>), вход (файл или папка картинок),
+    /// файл результата JSON, устройство (auto|cuda|cpu). Результат: вектор CLS и среднее по
+    /// патчам у каждой картинки плюс матрица косинусной близости CLS между всеми картинками.
+    ///
+    /// <para>В СЕТЬ ПРОГРАММА НЕ ХОДИТ (T-987-S0): HF_HUB_OFFLINE=1 и local_files_only, а
+    /// HF_HOME и TORCH_HOME уводятся рядом с весами — иначе transformers при первом вызове
+    /// молча качал бы веса в %USERPROFILE%\.cache\huggingface на почти полный диск C:. Нет
+    /// файлов весов — внятный отказ (его же раньше даёт исполнитель «авто ПО» по полю
+    /// <c>model</c> операции).</para>
     ///
     /// <para>В ТЕКСТЕ НЕТ НИ ОДНОЙ ФИГУРНОЙ СКОБКИ — и это не стиль, а требование:
     /// <c>ConvertLine.Build</c> считает аргумент с «{» и «}» нераскрытым плейсхолдером и
@@ -1859,10 +1866,18 @@ public static class PluginSeed
     /// </summary>
     public const string DinoV2Script = """
         import sys, os, json, glob
+        mid, mdir, src, out, want = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
+        os.environ['HF_HUB_OFFLINE'] = '1'
+        os.environ['TRANSFORMERS_OFFLINE'] = '1'
+        os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'
+        os.environ['HF_HOME'] = os.path.join(os.path.dirname(os.path.abspath(mdir)), '.hf-home')
+        os.environ['TORCH_HOME'] = os.path.join(os.path.dirname(os.path.abspath(mdir)), '.torch')
+        miss = [n for n in ('config.json', 'preprocessor_config.json', 'model.safetensors') if not os.path.isfile(os.path.join(mdir, n))]
+        if miss:
+            sys.exit('DINOv2: model ' + mid + ' is not installed, no ' + ', '.join(miss) + ' in ' + mdir + '. Install it in Settings - Models (button Install); weights are never downloaded on the fly')
         import torch
         from PIL import Image
         from transformers import AutoImageProcessor, AutoModel
-        mid, src, out, want = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
         if not src:
             sys.exit('DINOv2: no input. Put the line  in: <file or folder of the project>  into the task description')
         ext = ('.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tif', '.tiff')
@@ -1873,9 +1888,9 @@ public static class PluginSeed
         if not files:
             sys.exit('DINOv2: no images in ' + src)
         dev = 'cuda' if want in ('auto', 'cuda') and torch.cuda.is_available() else 'cpu'
-        print('DINOv2', mid, 'device', dev, 'images', len(files))
-        proc = AutoImageProcessor.from_pretrained(mid)
-        model = AutoModel.from_pretrained(mid).to(dev).eval()
+        print('DINOv2', mid, 'weights', mdir, 'device', dev, 'images', len(files))
+        proc = AutoImageProcessor.from_pretrained(mdir, local_files_only=True)
+        model = AutoModel.from_pretrained(mdir, local_files_only=True).to(dev).eval()
         items, vecs = [], []
         with torch.no_grad():
             for p in files:
@@ -1900,8 +1915,10 @@ public static class PluginSeed
     /// кадров с эталоном). Ни ComfyUI (у ядра нет узла, который сохранял бы признаки), ни
     /// OpenAI-совместимый сервер (картинок он не принимает) для этого не годятся, поэтому
     /// вызов сделан исполнителем «авто ПО»: по операции на модель, программа — Python с
-    /// torch и transformers из пакета <c>dinov2-python</c> справочника пакетов. Веса
-    /// transformers скачивает сам при первом вызове в кэш HuggingFace (~88 МБ … ~4,5 ГБ).
+    /// torch и transformers из пакета <c>dinov2-python</c> справочника пакетов. Веса с
+    /// T-987-S0 ставятся записями справочника моделей DINOv2-ViT-S-14 … DINOv2-ViT-g-14
+    /// (кнопка «Установить», каталог &lt;репозиторий моделей&gt;/models/dinov2/&lt;вариант&gt;),
+    /// а операция называет свою запись полем <c>model</c> (версия манифеста 2).
     /// </summary>
     public static readonly string DinoV2Json = DinoV2JsonTemplate.Replace("\"@SCRIPT@\"",
         "\"" + JsonEncodedText.Encode(DinoV2Script.Replace("\r\n", "\n")) + "\"");
@@ -1910,7 +1927,7 @@ public static class PluginSeed
         {
           "code": "model.dinov2",
           "kind": "gateway",
-          "version": 1,
+          "version": 2,
           "name": "DINOv2 (Meta)",
           "description": {
             "ru": "Локальный вызов семейства моделей DINOv2 (Meta, Apache-2.0): ViT-S/14, ViT-B/14, ViT-L/14 и ViT-g/14. Это кодировщик изображений: по картинке или папке картинок проекта он считает векторы признаков (CLS и среднее по патчам) и матрицу близости картинок между собой — для поиска похожих кадров, кластеризации и сверки с эталоном. Выполняется задачей исполнителем «авто ПО»; результат — файл JSON в артефактах задачи.",
@@ -2003,14 +2020,14 @@ public static class PluginSeed
             "idleTimeoutSec": 1800,
             "timeoutSec": 14400,
             "ops": [
-              { "op": "dinov2.small", "outName": "dinov2-small", "outExt": ".json",
-                "args": ["-c", "@SCRIPT@", "facebook/dinov2-small", "{in}", "{out}", "{device}"] },
-              { "op": "dinov2.base", "outName": "dinov2-base", "outExt": ".json",
-                "args": ["-c", "@SCRIPT@", "facebook/dinov2-base", "{in}", "{out}", "{device}"] },
-              { "op": "dinov2.large", "outName": "dinov2-large", "outExt": ".json",
-                "args": ["-c", "@SCRIPT@", "facebook/dinov2-large", "{in}", "{out}", "{device}"] },
-              { "op": "dinov2.giant", "outName": "dinov2-giant", "outExt": ".json", "singleInstance": true,
-                "args": ["-c", "@SCRIPT@", "facebook/dinov2-giant", "{in}", "{out}", "{device}"] }
+              { "op": "dinov2.small", "outName": "dinov2-small", "outExt": ".json", "model": "DINOv2-ViT-S-14",
+                "args": ["-c", "@SCRIPT@", "facebook/dinov2-small", "{modelDir}", "{in}", "{out}", "{device}"] },
+              { "op": "dinov2.base", "outName": "dinov2-base", "outExt": ".json", "model": "DINOv2-ViT-B-14",
+                "args": ["-c", "@SCRIPT@", "facebook/dinov2-base", "{modelDir}", "{in}", "{out}", "{device}"] },
+              { "op": "dinov2.large", "outName": "dinov2-large", "outExt": ".json", "model": "DINOv2-ViT-L-14",
+                "args": ["-c", "@SCRIPT@", "facebook/dinov2-large", "{modelDir}", "{in}", "{out}", "{device}"] },
+              { "op": "dinov2.giant", "outName": "dinov2-giant", "outExt": ".json", "singleInstance": true, "model": "DINOv2-ViT-g-14",
+                "args": ["-c", "@SCRIPT@", "facebook/dinov2-giant", "{modelDir}", "{in}", "{out}", "{device}"] }
             ]
           }
         }

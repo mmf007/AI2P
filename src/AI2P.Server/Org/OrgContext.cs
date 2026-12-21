@@ -463,6 +463,21 @@ public sealed class OrgContext : IDisposable
         // шагов профайла модели сам — своих полей с параметрами у задачи для этого не нужно
         software.LoraOfTask = taskId => Objects.LoraModelByTrainTask(taskId)?.Id;
         software.RunLoraAsync = (loraId, jobId, ct) => LoraTrain.RunForTaskAsync(loraId, jobId, ct);
+        // веса модели справочника для операций плагина с полем model (T-987-S0, DINOv2):
+        // каталог берётся из той же установки, что кладёт их кнопкой «Установить», —
+        // в репозиторий моделей из настроек сервера, а не в кэш HuggingFace на диске C:
+        software.ModelWeights = name =>
+        {
+            var model = Models.List().FirstOrDefault(m =>
+                string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (model is null || ModelInstalls.Manifest(model.Id) is not { } manifest)
+            {
+                return null;
+            }
+            var status = ModelInstalls.Status(model.Id);
+            return (ModelInstalls.TargetDir(manifest),
+                status.Files.Count > 0 && status.Files.All(f => f.State == "done"));
+        };
         // номер задачи в строке обучения: состояние «обучается» в списке моделей объекта —
         // ссылка в карточку задачи, где консоль, лог и кнопка остановки
         Objects.TaskResolver = taskId => Tasks.Get(taskId)?.DisplayId;
@@ -606,6 +621,12 @@ public sealed class OrgContext : IDisposable
             }
             var software = PluginSoftwareProbe.Find(manifest.Software,
                 _pluginPath?.Invoke(manifest.Code) ?? "");
+            // программа в каталоге недоставленного пакета (T-993-S0) — ещё не готова
+            if (software.Ready && manifest.Software is { } soft && software.Path.Length > 0
+                && ModelInstalls.IsUnfinishedPackagePath(soft.Package, software.Path))
+            {
+                continue;
+            }
             if (!AI2P.Core.PluginLifecycle.Publishes(record.State, software.Status))
             {
                 continue;

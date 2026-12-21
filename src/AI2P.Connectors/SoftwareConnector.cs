@@ -98,6 +98,15 @@ public sealed class SoftwareConnector : IAgentConnector
     /// </summary>
     public Func<string, string, CancellationToken, Task<string>>? RunLoraAsync { get; set; }
 
+    /// <summary>
+    /// ВЕСА МОДЕЛИ СПРАВОЧНИКА (T-987-S0): по имени записи справочника моделей — каталог её
+    /// весов (<c>&lt;репозиторий моделей&gt;/models/&lt;группа&gt;</c>) и признак «все файлы
+    /// манифеста на месте»; null — такой записи нет. Нужен операциям с полем
+    /// <see cref="RunOp.Model"/> (плагин DINOv2): программа читает веса оттуда, куда их
+    /// положила кнопка «Установить», а не качает сама в кэш на системный диск.
+    /// </summary>
+    public Func<string, (string Dir, bool Ready)?>? ModelWeights { get; set; }
+
     public SoftwareConnector(JobService jobs, TaskService tasks, ExecutorService executors,
         ProjectService projects, FileStore files, EventStore events, JobConsole console)
     {
@@ -231,6 +240,21 @@ public sealed class SoftwareConnector : IAgentConnector
             var values = ConvertLine.Values(plugin.Manifest.Settings, plugin.SettingsJson);
             var asked = TaskParams(_tasks.ReadDescription(task));
             ApplyTaskParams(values, plugin.Manifest.Settings, asked);
+            // ОПЕРАЦИЯ ЧИТАЕТ ВЕСА МОДЕЛИ СПРАВОЧНИКА (T-987-S0): модель обязана быть
+            // установлена ДО запуска — иначе программа либо упадёт, либо молча докачает веса
+            // в кэш на системном диске
+            if (op.Model.Length > 0)
+            {
+                var weights = ModelWeights?.Invoke(op.Model)
+                              ?? throw new InvalidOperationException(
+                                  Loc.T("msg.softwareConnector.22", op.Model));
+                if (!weights.Ready)
+                {
+                    throw new InvalidOperationException(
+                        Loc.T("msg.softwareConnector.23", op.Model, weights.Dir));
+                }
+                values["modelDir"] = weights.Dir;
+            }
 
             var folder = ProjectFolder(project);
             var input = PathParam(asked, "in", folder);

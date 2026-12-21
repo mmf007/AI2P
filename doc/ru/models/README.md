@@ -118,6 +118,10 @@
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — код и тексты, оценки навыков 75–82
 * [Qwen3.6-35B-A3B-Local](Qwen3.6-35B-A3B-Local.md) — код и тексты, оценки навыков 72–80
 * [Qwen4-35B-A3B-Local](Qwen4-35B-A3B-Local.md) — код и тексты, оценки навыков 78–85
+* [DINOv2-ViT-S-14](DINOv2-ViT-S-14.md) — веса DINOv2 для плагина model.dinov2: признаки изображений, вектор 384
+* [DINOv2-ViT-B-14](DINOv2-ViT-B-14.md) — веса DINOv2 для плагина model.dinov2: признаки изображений, вектор 768
+* [DINOv2-ViT-L-14](DINOv2-ViT-L-14.md) — веса DINOv2 для плагина model.dinov2: признаки изображений, вектор 1024
+* [DINOv2-ViT-g-14](DINOv2-ViT-g-14.md) — веса DINOv2 для плагина model.dinov2: признаки изображений, вектор 1536
 * [Qwen3.8-27B-Local](Qwen3.8-27B-Local.md) — код и тексты, оценки навыков 80–87
 
 **Локальные медиа-модели (видео, изображения, звук и 3D)**

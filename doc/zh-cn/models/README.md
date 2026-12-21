@@ -118,6 +118,10 @@
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — 代码和文本，技能评分 75–82
 * [Qwen3.6-35B-A3B-Local](Qwen3.6-35B-A3B-Local.md) — 代码和文本，技能评分 72–80
 * [Qwen4-35B-A3B-Local](Qwen4-35B-A3B-Local.md) — 代码和文本，技能评分 78–85
+* [DINOv2-ViT-S-14](DINOv2-ViT-S-14.md) — 插件 model.dinov2 使用的 DINOv2 权重：图像特征，384 维向量
+* [DINOv2-ViT-B-14](DINOv2-ViT-B-14.md) — 插件 model.dinov2 使用的 DINOv2 权重：图像特征，768 维向量
+* [DINOv2-ViT-L-14](DINOv2-ViT-L-14.md) — 插件 model.dinov2 使用的 DINOv2 权重：图像特征，1024 维向量
+* [DINOv2-ViT-g-14](DINOv2-ViT-g-14.md) — 插件 model.dinov2 使用的 DINOv2 权重：图像特征，1536 维向量
 * [Qwen3.8-27B-Local](Qwen3.8-27B-Local.md) — 代码和文本，技能评分 80–87
 
 **本地媒体模型（视频、图像、声音和 3D）**

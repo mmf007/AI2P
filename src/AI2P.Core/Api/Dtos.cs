@@ -3862,6 +3862,38 @@ public sealed class PluginInstallDto
     /// и поля выше (<see cref="Package"/>, <see cref="ManualPath"/>) повторяют её.
     /// </summary>
     public List<PluginSoftwareItemDto> SoftwareItems { get; set; } = [];
+
+    /// <summary>
+    /// ВЕСА МОДЕЛЕЙ ПЛАГИНА (T-993-S0): записи справочника моделей, чьи веса читают операции
+    /// плагина (DINOv2 — четыре варианта). Ставятся в этом же окне вместе с программой;
+    /// пусто — плагину веса не нужны.
+    /// </summary>
+    public List<PluginModelItemDto> Models { get; set; } = [];
+}
+
+/// <summary>Строка весов модели в окне установки плагина (T-993-S0).</summary>
+public sealed class PluginModelItemDto
+{
+    /// <summary>Id записи справочника моделей.</summary>
+    public string Id { get; set; } = "";
+
+    /// <summary>Имя записи справочника (DINOv2-ViT-S-14).</summary>
+    public string Name { get; set; } = "";
+
+    /// <summary>Объём весов, байт.</summary>
+    public long Size { get; set; }
+
+    /// <summary>Сколько уже лежит на диске, байт.</summary>
+    public long Downloaded { get; set; }
+
+    /// <summary>Все файлы весов на месте.</summary>
+    public bool Done { get; set; }
+
+    /// <summary>Загрузка идёт прямо сейчас.</summary>
+    public bool Running { get; set; }
+
+    /// <summary>Чем кончилась последняя загрузка; пусто — ошибки не было.</summary>
+    public string Error { get; set; } = "";
 }
 
 /// <summary>

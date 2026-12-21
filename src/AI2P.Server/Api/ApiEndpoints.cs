@@ -3723,6 +3723,10 @@ public static class ApiEndpoints
                 {
                     continue;   // ставить нечем либо установка ещё идёт (архив распакован не весь)
                 }
+                if (!installs.IsPackageInstalled(package))
+                {
+                    continue;   // шаги настройки не прошли (T-993-S0): программа ещё не готова
+                }
                 var file = installs.FindInPackage(package, package.Check);
                 // берём ТОЛЬКО свой каталог пакета: программу из PATH проверка найдёт и так,
                 // а запись её ручным путём означала бы «человек показал этот экземпляр»
@@ -3759,8 +3763,53 @@ public static class ApiEndpoints
         }
         // ОДНА ПРОГРАММА ПЛАГИНА: свой ручной путь, свой поиск в PATH, своя версия
         PluginSoftwareProbe.Result PluginProbeOne(PluginManifest? manifest, string code,
-            PluginSoftware soft) =>
-            PluginSoftwareProbe.Find(soft, PluginPathFor(manifest, code, soft));
+            PluginSoftware soft)
+        {
+            var found = PluginSoftwareProbe.Find(soft, PluginPathFor(manifest, code, soft));
+            // НАЙДЕНА В КАТАЛОГЕ НЕДОСТАВЛЕННОГО ПАКЕТА (T-993-S0): python.exe распакован, а
+            // шаги настройки (torch, transformers) не прошли — программа ещё не готова, и
+            // кнопка «Установить» обязана остаться доступной для доустановки
+            return found.Ready && found.Path.Length > 0
+                && ModelInstalls().IsUnfinishedPackagePath(soft.Package, found.Path)
+                ? found with { Status = PluginSoftwareStatus.CanInstall }
+                : found;
+        }
+        // ВЕСА МОДЕЛЕЙ ПЛАГИНА (T-993-S0): операции блока run, читающие веса записи
+        // справочника моделей (поле model, T-987-S0). Ставятся они В ОКНЕ УСТАНОВКИ ПЛАГИНА
+        // вместе с программой — такие установки запускают и уходят от компьютера, а не
+        // узнают о недостающих гигабайтах уже в задаче
+        List<PluginModelItemDto> PluginModels(PluginManifest? manifest)
+        {
+            var names = (manifest?.Run?.Ops ?? []).Select(o => o.Model.Trim())
+                .Where(n => n.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (names.Count == 0)
+            {
+                return [];
+            }
+            var records = Models().List();
+            var list = new List<PluginModelItemDto>();
+            foreach (var name in names)
+            {
+                var model = records.FirstOrDefault(m =>
+                    string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase));
+                if (model is null || ModelInstalls().Manifest(model.Id) is null)
+                {
+                    continue;
+                }
+                var st = ModelInstalls().Status(model.Id);
+                list.Add(new PluginModelItemDto
+                {
+                    Id = model.Id,
+                    Name = model.Name,
+                    Size = st.TotalSize,
+                    Downloaded = st.DownloadedSize,
+                    Done = st.Files.Count > 0 && st.Files.All(f => f.State == "done"),
+                    Running = st.Running,
+                    Error = st.Error,
+                });
+            }
+            return list;
+        }
         // ИТОГ ПО ПЛАГИНУ ЦЕЛИКОМ (T-146-S0): плагин готов, только если готовы ВСЕ его
         // программы — первая ненайденная и решает, что показать человеку и что делать
         // дальше (поставить пакет либо указать путь руками). У плагина с одной программой
@@ -4260,9 +4309,11 @@ public static class ApiEndpoints
                     Error = err,
                 };
             }).ToList();
+            var models = PluginModels(manifest);
             return Results.Ok(new PluginInstallDto
             {
                 SoftwareItems = items,
+                Models = models,
                 Plugin = PluginDto(manifest, PluginRecordOf(code), code, lang),
                 Package = package,
                 PackageStatus = package.Length == 0
@@ -4270,7 +4321,7 @@ public static class ApiEndpoints
                     : status ?? ModelInstalls().PackageStatus(package),
                 // «идёт установка» — про ЛЮБУЮ программу плагина: по этому полю окно решает,
                 // опрашивать ли прогресс дальше
-                Running = running || items.Any(i => i.Running),
+                Running = running || items.Any(i => i.Running) || models.Any(m => m.Running),
                 CurrentFile = currentFile.Length > 0
                     ? currentFile
                     : items.FirstOrDefault(i => i.Running)?.CurrentFile ?? "",
@@ -4300,15 +4351,38 @@ public static class ApiEndpoints
         }));
         // «Установить»: пакет справочника models/packages.json — тот же механизм, которым
         // ставятся пакеты моделей (T-4-S0), только в фоне и с прогрессом
-        api.MapPost("/plugins/{code}/install", (string code, string? lang, string? soft) =>
+        // models — id записей справочника моделей через запятую (T-993-S0): веса, которые
+        // скачиваются ВМЕСТЕ с программой. У плагина с моделями (DINOv2) выбрать надо хотя бы
+        // одну, если ни одна ещё не скачана; программа, уже готовая, повторно не ставится
+        api.MapPost("/plugins/{code}/install", (string code, string? lang, string? soft,
+            string? models) =>
             Handle(() =>
         {
             var manifest = PluginManifestOf(code)
                 ?? throw new InvalidOperationException(Loc.T("msg.plugin.8", code));
-            var package = (PluginSoftOf(manifest, soft)?.Package ?? "").Trim();
-            if (package.Length == 0)
+            var softRec = PluginSoftOf(manifest, soft);
+            var package = (softRec?.Package ?? "").Trim();
+            var own = PluginModels(manifest);
+            var chosen = (models ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries
+                    | StringSplitOptions.TrimEntries)
+                .Select(id => own.FirstOrDefault(m => m.Id == id))
+                .OfType<PluginModelItemDto>().ToList();
+            if (own.Count > 0 && chosen.Count == 0 && !own.Any(m => m.Done || m.Running))
+            {
+                throw new InvalidOperationException(Loc.T("msg.plugin.10"));
+            }
+            if (package.Length == 0 && chosen.Count == 0)
             {
                 throw new InvalidOperationException(Loc.T("msg.plugin.9", code));
+            }
+            foreach (var model in chosen.Where(m => !m.Done && !m.Running))
+            {
+                ModelInstalls().Start(model.Id);
+            }
+            if (package.Length == 0 || softRec is not null && PluginProbeOne(manifest, code, softRec).Ready)
+            {
+                PluginSoftwareProbe.Forget();
+                return PluginInstall(code, lang, null, soft);
             }
             var status = ModelInstalls().StartPackageInstall(package);
             // накопленный ответ проверки софта уже не про новое состояние диска

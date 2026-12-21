@@ -763,16 +763,39 @@ public sealed class ModelInstallService
             return (0, 0);
         }
         var distDir = DistRoot();
+        var packageDir = PackageDir(package);
+        // архив уже распакован (признак пакета на месте) — из временного каталога он удалён,
+        // но скачан целиком: без этого прогресс на стадии настройки падал бы к нулю (T-990-S0)
+        var unpacked = FindInPackage(package, package.Check) is not null;
         long size = 0;
         long downloaded = 0;
         foreach (var dist in dists)
         {
             size += dist.Size;
-            var onDisk = LengthOf(Path.Combine(distDir, dist.Name));
+            var raw = package.Files.Any(f => f.Unpack.Length == 0
+                && string.Equals(f.Name, dist.Name, StringComparison.OrdinalIgnoreCase));
+            // файл «как есть» (колесо torch, веса) после установки лежит в каталоге пакета
+            var onDisk = Math.Max(LengthOf(Path.Combine(distDir, dist.Name)),
+                LengthOf(Path.Combine(packageDir, Path.GetFileName(dist.Name))));
+            if (!raw && unpacked && dist.Size > 0)
+            {
+                onDisk = dist.Size;
+            }
             downloaded += dist.Size > 0 ? Math.Clamp(onDisk, 0, dist.Size) : onDisk;
+        }
+        // ШАГИ НАСТРОЙКИ (T-990-S0): pip качает сам, и его объём — часть объёма пакета
+        if (package.Setup is { } setup && setup.TotalSize > 0)
+        {
+            size += setup.TotalSize;
+            downloaded += SetupDone(package) ? setup.TotalSize
+                : _setupProgress.TryGetValue(package.Id, out var done) ? done : 0;
         }
         return (size, downloaded);
     }
+
+    /// <summary>Сколько байт объявленного объёма настройки уже пройдено шагами, по коду
+    /// пакета (T-990-S0); заполняется только пока настройка идёт.</summary>
+    private readonly ConcurrentDictionary<string, long> _setupProgress = new();
 
     /// <summary>
     /// Выяснить размеры дистрибутивов пакетов модели (ТЗ v1.43, todo36_6): один запрос к
@@ -1011,6 +1034,30 @@ public sealed class ModelInstallService
         package.Npm.Length > 0 || package.Files.Count == 0 && package.Cli.Length > 0
             ? File.Exists(UserCliBin(package)) || SystemFile(package) is not null
             : FindInPackage(package, package.Check) is not null && SetupDone(package);
+
+    /// <summary>
+    /// ПРОГРАММА ЛЕЖИТ В КАТАЛОГЕ НЕДОСТАВЛЕННОГО ПАКЕТА (T-993-S0). Плагин ищет программу
+    /// по файлу (python.exe), а у пакета с шагами настройки файл появляется задолго до конца
+    /// установки: архив распакован, а torch и transformers ещё не стоят. Без этой проверки
+    /// плагин считался установленным, кнопка «Установить» гасла, и доустановить было нечем.
+    /// Путь вне каталога пакета (человек показал своё окружение) не трогаем.
+    /// </summary>
+    public bool IsUnfinishedPackagePath(string packageId, string path)
+    {
+        var id = (packageId ?? "").Trim();
+        if (id.Length == 0 || string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+        var package = Packages().Find(id);
+        if (package is null)
+        {
+            return false;
+        }
+        var dir = PackageDir(package);
+        return path.StartsWith(dir, StringComparison.OrdinalIgnoreCase)
+            && (PackageRunState(id).Running || !IsPackageInstalled(package));
+    }
 
     /// <summary>
     /// Команда CLI, поставленная ДЛЯ ПОЛЬЗОВАТЕЛЯ (npm install --prefix, T-431-S0). Установка
@@ -2343,6 +2390,24 @@ public sealed class ModelInstallService
     /// Вывод программ пишется в журнал каталога пакета и вычитывается непрерывно
     /// (<see cref="ProcessOutputLog"/>): pip печатает больше, чем помещается в трубу.
     /// </summary>
+    /// <summary>
+    /// Переменные окружения шагов настройки пакета (T-987-S0): кэши pip, torch и HuggingFace
+    /// и временный каталог — в <c>&lt;корень пакетов&gt;/.cache</c>, то есть туда же, куда
+    /// настройки сервера кладут пакеты, а не в профиль пользователя на системном диске.
+    /// </summary>
+    public IReadOnlyList<(string Name, string Value)> SetupCacheEnv()
+    {
+        var root = Path.Combine(PackagesRoot(), ".cache");
+        return
+        [
+            ("PIP_CACHE_DIR", Path.Combine(root, "pip")),
+            ("TORCH_HOME", Path.Combine(root, "torch")),
+            ("HF_HOME", Path.Combine(root, "huggingface")),
+            ("TMP", Path.Combine(root, "tmp")),
+            ("TEMP", Path.Combine(root, "tmp")),
+        ];
+    }
+
     private async Task RunSetupAsync(ModelPackage package, InstallRun run)
     {
         if (package.Setup is not { Steps.Count: > 0 } setup || SetupDone(package))
@@ -2360,7 +2425,37 @@ public sealed class ModelInstallService
         // журнал ОДИН на всю настройку: у каждого шага свой файл затирал бы предыдущий,
         // а причина неудачи четвёртого шага обычно видна в выводе третьего
         using var log = new ProcessOutputLog(Path.Combine(PackageDir(package), "ai2p-setup.log"));
+        long stepsDone = 0;
+        _setupProgress[package.Id] = 0;
+        try
+        {
+            await RunSetupStepsAsync(package, run, setup, workDir, idle, limit.Token, log,
+                size => _setupProgress[package.Id] = stepsDone += size);
+        }
+        finally
+        {
+            _setupProgress.TryRemove(package.Id, out _);
+        }
+        run.CurrentFile = "";
+        if (!SetupDone(package))
+        {
+            throw new InvalidOperationException(Loc.T("msg.modelInstall.6",
+                package.Name, workDir, setup.Check, package.Hint));
+        }
+        // колесо, скачанное файлом пакета (torch, 2,5 ГБ — T-990-S0), pip уже поставил:
+        // держать вторую копию в каталоге пакета незачем
+        foreach (var wheel in package.Files.Where(f => f.Unpack.Length == 0
+                     && f.Name.EndsWith(".whl", StringComparison.OrdinalIgnoreCase)))
+        {
+            TryDelete(Path.Combine(PackageDir(package), Path.GetFileName(wheel.Name)));
+        }
+        Logger.Information("Пакет {Package}: окружение готово ({Dir})", package.Id, workDir);
+    }
 
+    private async Task RunSetupStepsAsync(ModelPackage package, InstallRun run,
+        ModelPackage.PackageSetup setup, string workDir, TimeSpan idle, CancellationToken token,
+        ProcessOutputLog log, Action<long> stepPassed)
+    {
         foreach (var step in setup.Steps)
         {
             var exe = ExpandPackages(step.Run.Replace("{dir}", PackageDir(package)));
@@ -2391,11 +2486,20 @@ public sealed class ModelInstallService
             // считается там, где программа на самом деле печатает (T-152-S0)
             process.StartInfo.Environment["PYTHONUNBUFFERED"] = "1";
             process.StartInfo.Environment["PIP_DISABLE_PIP_VERSION_CHECK"] = "1";
+            // КЭШИ — В КАТАЛОГ ПАКЕТОВ, А НЕ НА СИСТЕМНЫЙ ДИСК (T-987-S0): pip по умолчанию
+            // кладёт скачанные колёса в %LOCALAPPDATA%\pip\cache, а распаковывает их во
+            // временный каталог пользователя — у torch с CUDA это несколько гигабайт на
+            // диске C:, даже когда сам пакет ставится на другой диск
+            foreach (var (name, value) in SetupCacheEnv())
+            {
+                Directory.CreateDirectory(value);
+                process.StartInfo.Environment[name] = value;
+            }
             try
             {
                 process.Start();
                 log.Attach(process);
-                var finished = await log.WaitForExitAsync(process, idle, limit.Token);
+                var finished = await log.WaitForExitAsync(process, idle, token);
                 if (!finished)
                 {
                     TryKill(process);
@@ -2419,14 +2523,8 @@ public sealed class ModelInstallService
                 Logger.Warning(ex, "Пакет {Package}: необязательный шаг {Step} не удался",
                     package.Id, title);
             }
+            stepPassed(step.Size);
         }
-        run.CurrentFile = "";
-        if (!SetupDone(package))
-        {
-            throw new InvalidOperationException(Loc.T("msg.modelInstall.6",
-                package.Name, workDir, setup.Check, package.Hint));
-        }
-        Logger.Information("Пакет {Package}: окружение готово ({Dir})", package.Id, workDir);
     }
 
     /// <summary>

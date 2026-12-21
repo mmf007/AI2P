@@ -112,6 +112,15 @@ public sealed class RunOp
     /// <summary>Расширение файла результата (<c>.safetensors</c>); пусто — <c>.out</c>.</summary>
     public string OutExt { get; set; } = "";
 
+    /// <summary>
+    /// МОДЕЛЬ СПРАВОЧНИКА, чьи веса читает программа (T-987-S0): имя записи справочника
+    /// моделей. Пусто — операция весов справочника не читает. Названа — исполнитель «авто ПО»
+    /// ДО запуска проверяет, что модель установлена кнопкой «Установить» (все файлы манифеста
+    /// на месте), и подставляет каталог её весов под <c>{modelDir}</c>; не установлена —
+    /// внятный отказ, а не тихая докачка программой в кэш на системном диске.
+    /// </summary>
+    public string Model { get; set; } = "";
+
     /// <summary>Операция описана: есть имя и есть аргументы.</summary>
     public bool IsValid => Op.Length > 0 && Args.Count > 0;
 
@@ -153,6 +162,7 @@ public sealed class RunOp
             OutName = JsonRead.Str(e, "outName"),
             OutExt = JsonRead.Str(e, "outExt"),
             Result = RunResult.From(e, "result"),
+            Model = JsonRead.Str(e, "model"),
         };
         // умолчания блока проставляются здесь же: читающему не надо помнить про два уровня
         op.IdleTimeoutSec = op.IdleOr(block);

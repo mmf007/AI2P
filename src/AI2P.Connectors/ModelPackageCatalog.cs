@@ -273,6 +273,7 @@ public sealed class ModelPackage
                         Args = Str(s, "args"),
                         Optional = s.TryGetProperty("optional", out var o)
                                    && o.ValueKind == JsonValueKind.True,
+                        Size = Math.Max(0, Num(s, "size")),
                     };
                     if (step.Run.Length > 0)
                     {
@@ -297,7 +298,15 @@ public sealed class ModelPackage
 
             /// <summary>Неудача шага установку НЕ роняет (ускорители, необязательные колёса).</summary>
             public bool Optional { get; set; }
+
+            /// <summary>Сколько байт шаг примерно скачивает сам (pip) — T-990-S0: входит в
+            /// размер пакета в окне установки и в его прогресс по мере прохождения шагов,
+            /// иначе получасовая настройка выглядит как «готово на 100 %». 0 — не учитывается.</summary>
+            public long Size { get; set; }
         }
+
+        /// <summary>Объявленный объём всех шагов настройки, байт (T-990-S0).</summary>
+        public long TotalSize => Steps.Sum(s => s.Size);
 
         private static string Str(JsonElement obj, string name) =>
             obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String

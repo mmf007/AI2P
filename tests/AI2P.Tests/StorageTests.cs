@@ -436,8 +436,9 @@ public sealed class AiModelAndExecutorTests : IDisposable
         //   GPT-6.2-Astra, GPT-6.2-Sol, Gemini-4-Neon, Inkling-2-Mini, Ling-3.2-Air — текст)
         // + 2 записи актуализации справочника по рынку (T-959-S0, сверка 14.12.2026:
         //   GPT-6.3-Astra — текст, Qwen4-35B-A3B-Local — локальная llama.cpp)
+        // + 4 записи DINOv2 ViT-S/B/L/g-14 (T-987-S0: веса для плагина model.dinov2)
         // — точный состав проверяет T214Tests
-        Assert.Equal(129, models.Count);
+        Assert.Equal(133, models.Count);
         Assert.All(models, m => Assert.False(m.IsCustom));           // из дистрибутива
         var claude = models.Single(m => m.Name == "Claude-Fable-5");
         Assert.Equal($"models/profile_{claude.Id}.json", claude.ProfilePath);

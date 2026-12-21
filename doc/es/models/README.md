@@ -119,6 +119,10 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — código y textos, puntuaciones de habilidad 75–82
 * [Qwen3.6-35B-A3B-Local](Qwen3.6-35B-A3B-Local.md) — código y textos, puntuaciones de habilidad 72–80
 * [Qwen4-35B-A3B-Local](Qwen4-35B-A3B-Local.md) — código y textos, puntuaciones de habilidad 78–85
+* [DINOv2-ViT-S-14](DINOv2-ViT-S-14.md) — pesos DINOv2 para el plugin model.dinov2: caracteristicas de imagen, vector de 384
+* [DINOv2-ViT-B-14](DINOv2-ViT-B-14.md) — pesos DINOv2 para el plugin model.dinov2: caracteristicas de imagen, vector de 768
+* [DINOv2-ViT-L-14](DINOv2-ViT-L-14.md) — pesos DINOv2 para el plugin model.dinov2: caracteristicas de imagen, vector de 1024
+* [DINOv2-ViT-g-14](DINOv2-ViT-g-14.md) — pesos DINOv2 para el plugin model.dinov2: caracteristicas de imagen, vector de 1536
 * [Qwen3.8-27B-Local](Qwen3.8-27B-Local.md) — código y textos, puntuaciones de habilidad 80–87
 
 **Modelos de medios locales (vídeo, imágenes, sonido y 3D)**

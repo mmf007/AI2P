@@ -98,8 +98,10 @@ public sealed class AiModelService
     private const int SeedFileVersion = 22;
 
     /// <summary>Версия файла справочника пакетов models/packages.json (T-431-S0: пакеты
-    /// CLI-агентов). Своя, чтобы пополнение пакетов не переписывало профайлы моделей.</summary>
-    private const int PackagesSeedVersion = 26;
+    /// CLI-агентов). Своя, чтобы пополнение пакетов не переписывало профайлы моделей.
+    /// 27 (T-990-S0): колесо torch пакета dinov2-python — файлом пакета (размер, докачка),
+    /// а шаги настройки объявляют свой объём ("size").</summary>
+    private const int PackagesSeedVersion = 27;
 
     /// <summary>
     /// Модели дистрибутива: фиксированные UUID — при распределённом вводе (дистрибутив +
@@ -7771,7 +7773,81 @@ public sealed class AiModelService
         .. Kandinsky6Variants(),
         .. AceStep15Variants(),
         .. OtherCliVariants(),
+        .. DinoV2Variants(),
     ];
+
+    /// <summary>
+    /// ЧЕТЫРЕ МОДЕЛИ DINOv2 (Meta, Apache-2.0) — T-987-S0. Это НЕ исполнители-ИИ: считает их
+    /// плагин <c>model.dinov2</c> исполнителем «авто ПО» (T-983-S0), а запись справочника
+    /// нужна ради кнопки «Установить» и размера весов: веса ложатся в репозиторий моделей из
+    /// настроек сервера (<c>&lt;репозиторий&gt;/models/dinov2/&lt;вариант&gt;</c>), операция плагина
+    /// называет запись полем <c>model</c> и получает каталог под <c>{modelDir}</c>. Без записи
+    /// transformers качал веса сам в %USERPROFILE%\.cache\huggingface — на диск C:.
+    ///
+    /// <para>Провайдер <c>plugin</c> намеренно не коннектор: навыков у записи нет, поэтому
+    /// автоподбор её не возьмёт, а исполнитель-ИИ на ней не заводится смыслом — задачу ставят
+    /// на исполнителя «авто ПО» с действием dinov2_*_embed. Пакет <c>dinov2-python</c> (Python
+    /// 3.12 + torch + transformers) ставится той же кнопкой: без него веса считать нечем.
+    /// Файлы, размеры (?blobs=true) и лицензия (cardData.license = apache-2.0, gated=false)
+    /// сняты запросом к HuggingFace 18.12.2026 (test/t987s0/hf.py).</para>
+    /// </summary>
+    private static IEnumerable<(string Id, string Name, string Profile, string Scope)> DinoV2Variants()
+    {
+        (string Id, string Name, string Variant, long Weights, int Dim)[] list =
+        [
+            ("6f1a45e0-0d31-4c65-9a01-000000000141", "DINOv2-ViT-S-14", "small", 88249960, 384),
+            ("6f1a45e0-0d31-4c65-9a01-000000000142", "DINOv2-ViT-B-14", "base", 346345912, 768),
+            ("6f1a45e0-0d31-4c65-9a01-000000000143", "DINOv2-ViT-L-14", "large", 1217522888, 1024),
+            ("6f1a45e0-0d31-4c65-9a01-000000000144", "DINOv2-ViT-g-14", "giant", 4546005432, 1536),
+        ];
+        foreach (var m in list)
+        {
+            var repo = "facebook/dinov2-" + m.Variant;
+            var url = "https://huggingface.co/" + repo + "/resolve/main/";
+            var config = m.Variant switch { "small" => 547, "large" => 549, _ => 548 };
+            var profile = $$"""
+                {
+                  "_seed": 22,
+                  "provider": "plugin",
+                  "plugin": "model.dinov2",
+                  "pluginTool": "dinov2_{{m.Variant}}_embed",
+                  "model": "{{repo}}",
+                  "baseUrl": "",
+                  "secretRef": "",
+                  "launchCommand": "",
+                  "params": { "dim": {{m.Dim}} },
+                  "install": {
+                    "group": "dinov2/{{m.Variant}}",
+                    "packages": ["dinov2-python"],
+                    "files": [
+                      { "name": "config.json", "url": "{{url}}config.json", "size": {{config}} },
+                      { "name": "preprocessor_config.json", "url": "{{url}}preprocessor_config.json", "size": 436 },
+                      { "name": "model.safetensors", "url": "{{url}}model.safetensors", "size": {{m.Weights}} }
+                    ]
+                  },
+                  "lora": {
+                    "supported": false,
+                    "reason": "no-lora"
+                  },
+                  "refImage": {
+                    "kind": "none"
+                  }
+                }
+                """;
+            var scope = $$"""
+                {
+                  "_seed": 22,
+                  "id": "{{repo}}",
+                  "inputs":  ["image/*"],
+                  "outputs": ["application/json"],
+                  "skills":  [],
+                  "limits":  {},
+                  "cost":    { "in_per_1m": 0.0, "out_per_1m": 0.0 }
+                }
+                """;
+            yield return (m.Id, m.Name, profile, scope);
+        }
+    }
 
     /// <summary>
     /// CLI-АГЕНТЫ ДРУГИХ ВЕНДОРОВ (T-426-S0, сверка 06.10.2026 веб-поиском): у каждой
@@ -8453,7 +8529,7 @@ public sealed class AiModelService
     /// </summary>
     private const string PackagesSeedJson = """
         {
-          "_seed": 26,
+          "_seed": 27,
           "packages": [
             {
               "id": "vscode",
@@ -8688,21 +8764,25 @@ public sealed class AiModelService
               "setup": {
                 "workDir": "{package:dinov2-python:python.exe}",
                 "check": "Lib/site-packages/transformers/__init__.py",
-                "timeoutMinutes": 120,
+                "timeoutMinutes": 180,
                 "idleMinutes": 30,
                 "steps": [
-                  { "name": "pip", "run": "python.exe", "args": "-m pip install --upgrade pip setuptools wheel" },
-                  { "name": "torch (CUDA 12.4)", "run": "python.exe", "args": "-m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124" },
-                  { "name": "transformers, Pillow", "run": "python.exe", "args": "-m pip install transformers pillow huggingface_hub" },
-                  { "name": "hf_xet", "run": "python.exe", "args": "-m pip install --upgrade hf_xet", "optional": true }
+                  { "name": "pip", "run": "python.exe", "args": "-m pip install --upgrade pip setuptools wheel", "size": 3200000 },
+                  { "name": "torch (CUDA 12.4)", "run": "python.exe", "args": "-m pip install \"{dir}/torch-2.6.0+cu124-cp312-cp312-win_amd64.whl\" torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124", "size": 60000000 },
+                  { "name": "transformers, Pillow", "run": "python.exe", "args": "-m pip install transformers pillow huggingface_hub", "size": 25000000 },
+                  { "name": "hf_xet", "run": "python.exe", "args": "-m pip install --upgrade hf_xet", "optional": true, "size": 3000000 }
                 ]
               },
-              "hint": "Отдельный Python для плагина DINOv2 (model.dinov2): скачайте сборку cpython-3.12.14+20260825-x86_64-pc-windows-msvc-install_only.tar.gz (https://github.com/astral-sh/python-build-standalone/releases) и распакуйте в каталог пакета — torch, transformers и Pillow установка поставит в неё сама.",
+              "hint": "Отдельный Python для плагина DINOv2 (model.dinov2): скачайте сборку cpython-3.12.14+20260825-x86_64-pc-windows-msvc-install_only.tar.gz (https://github.com/astral-sh/python-build-standalone/releases) и распакуйте в каталог пакета, туда же положите колесо torch-2.6.0+cu124-cp312-cp312-win_amd64.whl (https://download.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-cp312-cp312-win_amd64.whl, около 2,5 ГБ) — transformers и Pillow установка поставит сама.",
               "files": [
                 {
                   "name": "cpython-3.12.14-x86_64-pc-windows-msvc.tar.gz",
                   "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260825/cpython-3.12.14%2B20260825-x86_64-pc-windows-msvc-install_only.tar.gz",
                   "unpack": "tar.gz"
+                },
+                {
+                  "name": "torch-2.6.0+cu124-cp312-cp312-win_amd64.whl",
+                  "url": "https://download.pytorch.org/whl/cu124/torch-2.6.0%2Bcu124-cp312-cp312-win_amd64.whl"
                 }
               ]
             },

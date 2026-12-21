@@ -419,10 +419,12 @@ public sealed class ApiClient
     // soft — имя записи софта (T-146-S0): у плагина, ведущего к нескольким программам,
     // каждая ставится и настраивается своей строкой. Пусто — главная программа
     public Task<PluginInstallDto> StartPluginInstallAsync(string code, string lang,
-        string soft = "") =>
+        string soft = "", IEnumerable<string>? models = null) =>
         Post<PluginInstallDto>(
             $"api/plugins/{Uri.EscapeDataString(code)}/install?lang={Uri.EscapeDataString(lang)}"
-            + SoftArg(soft),
+            + SoftArg(soft)
+            // веса моделей плагина, выбранные в окне установки (T-993-S0)
+            + (models?.Any() == true ? "&models=" + Uri.EscapeDataString(string.Join(',', models)) : ""),
             new { });
 
     public Task<PluginInstallDto> CancelPluginInstallAsync(string code, string lang,
