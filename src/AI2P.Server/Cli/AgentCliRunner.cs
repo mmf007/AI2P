@@ -92,11 +92,13 @@ public static class AgentCliRunner
         // PR в чужой awesome-список на GitHub (T-828-S0); ключ словаря с именем, а не номером —
         // соседние задачи выпуска заводят свои команды параллельно
         ["github-pr"] = new("github_pull_request", "repo", "msg.agentCli.githubPr"),
+        // загрузка компьютера: CPU, память, подкачка, GPU по движкам и видеопамять (T-999-S0)
+        ["load"] = new("get_machine_load", "", "msg.agentCli.machineLoad"),
     };
 
     /// <summary>Параметры-числа: в JSON вызова уходят числом, а не строкой.</summary>
     private static readonly HashSet<string> IntParams = new(StringComparer.OrdinalIgnoreCase)
-        { "priority", "startAfterMinutes", "depth", "minutes", "take", "order", "limit", "offset" };
+        { "priority", "startAfterMinutes", "depth", "minutes", "take", "order", "limit", "offset", "sampleMs" };
 
     /// <summary>Параметры-флаги: «--restart» без значения означает true.</summary>
     private static readonly HashSet<string> BoolParams = new(StringComparer.OrdinalIgnoreCase)

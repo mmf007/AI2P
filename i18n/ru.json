@@ -3771,5 +3771,6 @@
   "msg.githubPr.5": "В разделе уже есть пункт «{0}» — PR не нужен.",
   "prompt.tasks.githubPr.1": "Ошибка: импорт GitHub не подключён — токена для PR нет.",
   "prompt.tasks.githubPr.2": "PR открыт: {0}",
-  "msg.agentCli.githubPr": "<владелец/репозиторий> --section … --line … --title … [--body …] [--path README.md]  открыть PR в чужой awesome-список (не больше одного в сутки)"
+  "msg.agentCli.githubPr": "<владелец/репозиторий> --section … --line … --title … [--body …] [--path README.md]  открыть PR в чужой awesome-список (не больше одного в сутки)",
+  "msg.agentCli.machineLoad": "[--sampleMs 1000]  загрузка компьютера: CPU, память, файл подкачки, GPU по движкам (3D, Cuda…) и видеопамять"
 }

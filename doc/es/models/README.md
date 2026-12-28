@@ -22,8 +22,10 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [Claude-Haiku-5.5](Claude-Haiku-5.5.md) — API del proveedor Anthropic
 * [Claude-Opus-5.0](Claude-Opus-5.0.md) — API del proveedor Anthropic
 * [Claude-Opus-5.5](Claude-Opus-5.5.md) — API del proveedor Anthropic
+* [Claude-Opus-5.6](Claude-Opus-5.6.md) — Anthropic, contexto de 1 000 000 tokens, 4,00 $ / 20,00 $ por 1 M, puntuaciones 94-99
 * [Claude-Sonnet-5.5](Claude-Sonnet-5.5.md) — API del proveedor Anthropic
 * [Claude-Sonnet-5](Claude-Sonnet-5.md) — API de Anthropic
+* [Claude-Sonnet-5.6](Claude-Sonnet-5.6.md) — Anthropic, contexto de 1 000 000 tokens, 2,00 $ / 10,00 $ por 1 M, puntuaciones 91-95
 * [DeepSeek-V4-Flash](DeepSeek-V4-Flash.md) — API de DeepSeek, compatible con OpenAI
 * [DeepSeek-V4-Pro](DeepSeek-V4-Pro.md) — API de DeepSeek, compatible con OpenAI
 * [DeepSeek-V4.1-Flash](DeepSeek-V4.1-Flash.md) — API de DeepSeek, compatible con OpenAI
@@ -40,10 +42,12 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [Gemini-4-Carbon](Gemini-4-Carbon.md) — Google, contexto de 1 048 576 tokens, 2,00 $ / 10,00 $ por 1 M, puntuaciones 91-96
 * [Gemini-4-Hydrogen](Gemini-4-Hydrogen.md) — Google, contexto de 1 048 576 tokens, 1,50 $ / 7,50 $ por 1 M, puntuaciones 88-91
 * [Gemini-4-Neon](Gemini-4-Neon.md) — Google, contexto de 1 048 576 tokens, 3,00 $ / 15,00 $ por 1 M, puntuaciones 89-94
+* [Gemini-Helium](Gemini-Helium.md) — Google, contexto de 1 048 576 tokens, 1,50 $ / 7,50 $ por 1 M, puntuaciones 89-92
 * [Gemini-Omni-Flash](Gemini-Omni-Flash.md) — texto → vídeo con sonido, 8 segundos, habilidades `video-generate` 91
 * [GigaChat-3.5-Ultra](GigaChat-3.5-Ultra.md) — Sber, Rusia; compatible con OpenAI
 * [GLM-5.2](GLM-5.2.md) — Z.ai / Zhipu, compatible con OpenAI
 * [GLM-5.3](GLM-5.3.md) — Z.ai / Zhipu, compatible con OpenAI
+* [GLM-5.4](GLM-5.4.md) — Z.ai (Zhipu), contexto de 1 048 576 tokens, 1,40 $ / 4,40 $ por 1 M, puntuaciones 86-95
 * [GPT-5.6-Sol](GPT-5.6-Sol.md) — API de OpenAI, compatible con OpenAI
 * [GPT-5.6-Terra](GPT-5.6-Terra.md) — API de OpenAI, compatible con OpenAI
 * [GPT-6-Astra](GPT-6-Astra.md) — API de OpenAI, compatible con OpenAI
@@ -58,6 +62,7 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [GPT-Image-2](GPT-Image-2.md) — texto → imagen, cobro por tokens, habilidades `image-generate` 96, `image-text` 95, `image-photo` 94, `image-concept` 90
 * [Grok-4.6](Grok-4.6.md) — API de xAI, compatible con OpenAI
 * [Grok-4.7](Grok-4.7.md) — API de xAI, compatible con OpenAI
+* [Hy4.1-Flash](Hy4.1-Flash.md) — Tencent, contexto de 1 048 576 tokens, 0,035 $ / 0,1405 $ por 1 M, puntuaciones 78-83
 * [Ideogram-4.5](Ideogram-4.5.md) — texto → imagen, la mejor tipografía en cuadro del catálogo después de Nano Banana, habilidades `image-text` 96, `image-generate` 92, `image-concept` 91, `image-photo` 87
 * [Inkling-2-Mini](Inkling-2-Mini.md) — Thinking Machines, contexto de 1 048 576 tokens, 0,06 $ / 0,24 $ por 1 M, puntuaciones 78-83
 * [Inkling-2-Small](Inkling-2-Small.md) — Thinking Machines, contexto de 1 048 576 tokens, 0,30 $ / 1,00 $ por 1 M, puntuaciones 81-86
@@ -65,6 +70,7 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [Kandinsky-6.0-Pro](Kandinsky-6.0-Pro.md) — texto → vídeo de 5 segundos con sonido, habilidades `video-generate` 90
 * [Kimi-K3.1-Pro](Kimi-K3.1-Pro.md) — Moonshot AI, compatible con OpenAI
 * [Kimi-K3](Kimi-K3.md) — Moonshot AI, compatible con OpenAI
+* [Kimi-K3.2-Flash](Kimi-K3.2-Flash.md) — Moonshot AI, contexto de 1 048 576 tokens, 0,30 $ / 1,20 $ por 1 M, puntuaciones 84-88
 * [Kling-3.0](Kling-3.0.md) — imagen → vídeo con sonido, hasta 15 segundos, habilidades `video-animate` 93
 * [Ling-3.0-Flash](Ling-3.0-Flash.md) — Ant Group, a través de la pasarela OpenRouter
 * [Ling-3.2-Air](Ling-3.2-Air.md) — Ant Group (inclusionAI), contexto de 262 144 tokens, 0,50 $ / 1,00 $ por 1 M, puntuaciones 77-85
@@ -73,9 +79,13 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [MiniMax-H3-Max](MiniMax-H3-Max.md) — texto → vídeo de hasta 15 segundos, habilidades `video-generate` 92
 * [MiniMax-M3.1-Flash](MiniMax-M3.1-Flash.md) — MiniMax, compatible con OpenAI
 * [MiniMax-M3](MiniMax-M3.md) — MiniMax, compatible con OpenAI
+* [MiniMax-M4](MiniMax-M4.md) — MiniMax, contexto de 1 000 000 tokens, 0,80 $ / 3,10 $ por 1 M, puntuaciones 87-92
+* [Mistral-5-Flash](Mistral-5-Flash.md) — Mistral AI, contexto de 1 048 576 tokens, 0,084 $ / 0,24 $ por 1 M, puntuaciones 82-86
+* [Mistral-5-Nano](Mistral-5-Nano.md) — Mistral AI, contexto de 1 048 576 tokens, 0,042 $ / 0,12 $ por 1 M, puntuaciones 76-82
 * [Mistral-Large-3](Mistral-Large-3.md) — Mistral AI, Francia; compatible con OpenAI
 * [Mistral-Large-4](Mistral-Large-4.md) — Mistral AI, Francia; compatible con OpenAI
 * [Muse-Ember](Muse-Ember.md) — Meta, contexto de 1 048 576 tokens, 0,10 $ / 0,50 $ por 1 M, puntuaciones 80-85
+* [Muse-Ember-1.1](Muse-Ember-1.1.md) — Meta, contexto de 1 048 576 tokens, 0,07 $ / 0,35 $ por 1 M, puntuaciones 81-86
 * [Muse-Spark-1.2](Muse-Spark-1.2.md) — Meta, a través de la pasarela OpenRouter
 * [Muse-Spark-1.3](Muse-Spark-1.3.md) — Meta, a través de la pasarela OpenRouter
 * [Muse-Wonder](Muse-Wonder.md) — Meta, a través de la pasarela OpenRouter
@@ -89,6 +99,7 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [Qwen4-Max](Qwen4-Max.md) — Alibaba, contexto de 1 000 000 tokens, 1,425 $ / 4,275 $ por 1 M, puntuaciones 88-94
 * [Seedance-2.5-I2V](Seedance-2.5-I2V.md) — imagen → vídeo con sonido, habilidades `video-animate` 95
 * [Seedance-2.5](Seedance-2.5.md) — texto → vídeo de hasta 30 segundos con sonido, habilidades `video-generate` 97
+* [Seedance-2.6](Seedance-2.6.md) — texto → vídeo de 4 a 30 segundos con sonido, habilidades `video-generate` 98
 * [Seedream-5-Flash](Seedream-5-Flash.md) — texto → imagen, habilidades `image-generate` 92, `image-concept` 90, `image-photo` 90
 * [Tripo-H3.1](Tripo-H3.1.md) — imagen → modelo 3D con texturas PBR, habilidades `3d-image` 92
 * [Tripo-P2](Tripo-P2.md) — imagen → modelo 3D con texturas PBR, habilidades `3d-image` 94
@@ -104,6 +115,8 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 * [Claude-Haiku-4.5_cli](Claude-Haiku-4.5_cli.md)
 * [Claude-Opus-5.0_cli](Claude-Opus-5.0_cli.md)
 * [Claude-Opus-5.5_cli](Claude-Opus-5.5_cli.md)
+* [Claude-Opus-5.6_cli](Claude-Opus-5.6_cli.md)
+* [Claude-Sonnet-5.6_cli](Claude-Sonnet-5.6_cli.md)
 * [Claude-Sonnet-5_cli](Claude-Sonnet-5_cli.md)
 * [Gemini-3.1-Pro_cli](Gemini-3.1-Pro_cli.md)
 * [GPT-6-Sol_cli](GPT-6-Sol_cli.md)
@@ -114,6 +127,7 @@ clave, por qué un modelo puede estar no activo y cómo crear un registro propio
 
 **Locales (calcula su ordenador)**
 
+* [Muse-Glimmer-1.5-30B-Local](Muse-Glimmer-1.5-30B-Local.md) — textos y código, puntuaciones de habilidad 77–84
 * [Muse-Glimmer-30B-Local](Muse-Glimmer-30B-Local.md) — textos y código, puntuaciones de habilidad 73–80
 * [Qwen3.5-4B-Local](Qwen3.5-4B-Local.md) — trabajo ligero con texto y análisis de datos, puntuaciones 62-74
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — código y textos, puntuaciones de habilidad 75–82

@@ -21,8 +21,10 @@ key, why a model may be inactive and how to create your own record.
 * [Claude-Haiku-5.5](Claude-Haiku-5.5.md) — the API of the provider Anthropic
 * [Claude-Opus-5.0](Claude-Opus-5.0.md) — the API of the provider Anthropic
 * [Claude-Opus-5.5](Claude-Opus-5.5.md) — the API of the provider Anthropic
+* [Claude-Opus-5.6](Claude-Opus-5.6.md) — Anthropic, a context of 1,000,000 tokens, $4.00 / $20.00 per 1M, skill scores 94-99
 * [Claude-Sonnet-5.5](Claude-Sonnet-5.5.md) — the API of the provider Anthropic
 * [Claude-Sonnet-5](Claude-Sonnet-5.md) — the Anthropic API
+* [Claude-Sonnet-5.6](Claude-Sonnet-5.6.md) — Anthropic, a context of 1,000,000 tokens, $2.00 / $10.00 per 1M, skill scores 91-95
 * [DeepSeek-V4-Flash](DeepSeek-V4-Flash.md) — the DeepSeek API, OpenAI-compatible
 * [DeepSeek-V4-Pro](DeepSeek-V4-Pro.md) — the DeepSeek API, OpenAI-compatible
 * [DeepSeek-V4.1-Flash](DeepSeek-V4.1-Flash.md) — the DeepSeek API, OpenAI-compatible
@@ -39,10 +41,12 @@ key, why a model may be inactive and how to create your own record.
 * [Gemini-4-Carbon](Gemini-4-Carbon.md) — Google, a context of 1,048,576 tokens, $2.00 / $10.00 per 1M, skill scores 91-96
 * [Gemini-4-Hydrogen](Gemini-4-Hydrogen.md) — Google, a context of 1,048,576 tokens, $1.50 / $7.50 per 1M, skill scores 88-91
 * [Gemini-4-Neon](Gemini-4-Neon.md) — Google, a context of 1,048,576 tokens, $3.00 / $15.00 per 1M, skill scores 89-94
+* [Gemini-Helium](Gemini-Helium.md) — Google, a context of 1,048,576 tokens, $1.50 / $7.50 per 1M, skill scores 89-92
 * [Gemini-Omni-Flash](Gemini-Omni-Flash.md) — text into an 8-second video with sound, skills `video-generate` 91
 * [GigaChat-3.5-Ultra](GigaChat-3.5-Ultra.md) — Sber, Russia; OpenAI-compatible
 * [GLM-5.2](GLM-5.2.md) — Z.ai / Zhipu, OpenAI-compatible
 * [GLM-5.3](GLM-5.3.md) — Z.ai / Zhipu, OpenAI-compatible
+* [GLM-5.4](GLM-5.4.md) — Z.ai (Zhipu), a context of 1,048,576 tokens, $1.40 / $4.40 per 1M, skill scores 86-95
 * [GPT-5.6-Sol](GPT-5.6-Sol.md) — the OpenAI API, OpenAI-compatible
 * [GPT-5.6-Terra](GPT-5.6-Terra.md) — the OpenAI API, OpenAI-compatible
 * [GPT-6-Astra](GPT-6-Astra.md) — the OpenAI API, OpenAI-compatible
@@ -57,6 +61,7 @@ key, why a model may be inactive and how to create your own record.
 * [GPT-Image-2](GPT-Image-2.md) — text into an image, billed by tokens, skills `image-generate` 96, `image-text` 95, `image-photo` 94, `image-concept` 90
 * [Grok-4.6](Grok-4.6.md) — the xAI API, OpenAI-compatible
 * [Grok-4.7](Grok-4.7.md) — the xAI API, OpenAI-compatible
+* [Hy4.1-Flash](Hy4.1-Flash.md) — Tencent, a context of 1,048,576 tokens, $0.035 / $0.1405 per 1M, skill scores 78-83
 * [Ideogram-4.5](Ideogram-4.5.md) — text into an image, the best in-frame typography of the reference after Nano Banana, skills `image-text` 96, `image-generate` 92, `image-concept` 91, `image-photo` 87
 * [Inkling-2-Mini](Inkling-2-Mini.md) — Thinking Machines, a context of 1,048,576 tokens, $0.06 / $0.24 per 1M, skill scores 78-83
 * [Inkling-2-Small](Inkling-2-Small.md) — Thinking Machines, a context of 1,048,576 tokens, $0.30 / $1.00 per 1M, skill scores 81-86
@@ -64,6 +69,7 @@ key, why a model may be inactive and how to create your own record.
 * [Kandinsky-6.0-Pro](Kandinsky-6.0-Pro.md) — text into a 5-second video with sound, skills `video-generate` 90
 * [Kimi-K3.1-Pro](Kimi-K3.1-Pro.md) — Moonshot AI, OpenAI-compatible
 * [Kimi-K3](Kimi-K3.md) — Moonshot AI, OpenAI-compatible
+* [Kimi-K3.2-Flash](Kimi-K3.2-Flash.md) — Moonshot AI, a context of 1,048,576 tokens, $0.30 / $1.20 per 1M, skill scores 84-88
 * [Kling-3.0](Kling-3.0.md) — a picture into a video with sound, up to 15 seconds, skills `video-animate` 93
 * [Ling-3.0-Flash](Ling-3.0-Flash.md) — Ant Group, through the OpenRouter gateway
 * [Ling-3.2-Air](Ling-3.2-Air.md) — Ant Group (inclusionAI), a context of 262,144 tokens, $0.50 / $1.00 per 1M, skill scores 77-85
@@ -72,9 +78,13 @@ key, why a model may be inactive and how to create your own record.
 * [MiniMax-H3-Max](MiniMax-H3-Max.md) — text into a video up to 15 seconds, skills `video-generate` 92
 * [MiniMax-M3.1-Flash](MiniMax-M3.1-Flash.md) — MiniMax, OpenAI-compatible
 * [MiniMax-M3](MiniMax-M3.md) — MiniMax, OpenAI-compatible
+* [MiniMax-M4](MiniMax-M4.md) — MiniMax, a context of 1,000,000 tokens, $0.80 / $3.10 per 1M, skill scores 87-92
+* [Mistral-5-Flash](Mistral-5-Flash.md) — Mistral AI, a context of 1,048,576 tokens, $0.084 / $0.24 per 1M, skill scores 82-86
+* [Mistral-5-Nano](Mistral-5-Nano.md) — Mistral AI, a context of 1,048,576 tokens, $0.042 / $0.12 per 1M, skill scores 76-82
 * [Mistral-Large-3](Mistral-Large-3.md) — Mistral AI, France; OpenAI-compatible
 * [Mistral-Large-4](Mistral-Large-4.md) — Mistral AI, France; OpenAI-compatible
 * [Muse-Ember](Muse-Ember.md) — Meta, a context of 1,048,576 tokens, $0.10 / $0.50 per 1M, skill scores 80-85
+* [Muse-Ember-1.1](Muse-Ember-1.1.md) — Meta, a context of 1,048,576 tokens, $0.07 / $0.35 per 1M, skill scores 81-86
 * [Muse-Spark-1.2](Muse-Spark-1.2.md) — Meta, through the OpenRouter gateway
 * [Muse-Spark-1.3](Muse-Spark-1.3.md) — Meta, through the OpenRouter gateway
 * [Muse-Wonder](Muse-Wonder.md) — Meta, through the OpenRouter gateway
@@ -88,6 +98,7 @@ key, why a model may be inactive and how to create your own record.
 * [Qwen4-Max](Qwen4-Max.md) — Alibaba, a context of 1,000,000 tokens, $1.425 / $4.275 per 1M, skill scores 88-94
 * [Seedance-2.5-I2V](Seedance-2.5-I2V.md) — a picture into a video with sound, skills `video-animate` 95
 * [Seedance-2.5](Seedance-2.5.md) — text into a video up to 30 seconds with sound, skills `video-generate` 97
+* [Seedance-2.6](Seedance-2.6.md) — text into a 4-30 second video with sound, skills `video-generate` 98
 * [Seedream-5-Flash](Seedream-5-Flash.md) — text into an image, skills `image-generate` 92, `image-concept` 90, `image-photo` 90
 * [Tripo-H3.1](Tripo-H3.1.md) — a picture into a 3D model with PBR textures, skills `3d-image` 92
 * [Tripo-P2](Tripo-P2.md) — a picture into a 3D model with PBR textures, skills `3d-image` 94
@@ -103,6 +114,8 @@ key, why a model may be inactive and how to create your own record.
 * [Claude-Haiku-4.5_cli](Claude-Haiku-4.5_cli.md)
 * [Claude-Opus-5.0_cli](Claude-Opus-5.0_cli.md)
 * [Claude-Opus-5.5_cli](Claude-Opus-5.5_cli.md)
+* [Claude-Opus-5.6_cli](Claude-Opus-5.6_cli.md)
+* [Claude-Sonnet-5.6_cli](Claude-Sonnet-5.6_cli.md)
 * [Claude-Sonnet-5_cli](Claude-Sonnet-5_cli.md)
 * [Gemini-3.1-Pro_cli](Gemini-3.1-Pro_cli.md)
 * [GPT-6-Sol_cli](GPT-6-Sol_cli.md)
@@ -113,6 +126,7 @@ key, why a model may be inactive and how to create your own record.
 
 **Local (your computer does the work)**
 
+* [Muse-Glimmer-1.5-30B-Local](Muse-Glimmer-1.5-30B-Local.md) — texts and code, skill scores 77–84
 * [Muse-Glimmer-30B-Local](Muse-Glimmer-30B-Local.md) — texts and code, skill scores 73–80
 * [Qwen3.5-4B-Local](Qwen3.5-4B-Local.md) — light text work and data analysis, skill scores 62-74
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — code and texts, skill scores 75–82

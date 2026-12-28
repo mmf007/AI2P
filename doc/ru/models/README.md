@@ -21,8 +21,10 @@
 * [Claude-Haiku-5.5](Claude-Haiku-5.5.md) — API провайдера Anthropic
 * [Claude-Opus-5.0](Claude-Opus-5.0.md) — API провайдера Anthropic
 * [Claude-Opus-5.5](Claude-Opus-5.5.md) — API провайдера Anthropic
+* [Claude-Opus-5.6](Claude-Opus-5.6.md) — Anthropic, контекст 1 000 000 токенов, 4,00 $ / 20,00 $ за 1 млн, оценки навыков 94–99
 * [Claude-Sonnet-5.5](Claude-Sonnet-5.5.md) — API провайдера Anthropic
 * [Claude-Sonnet-5](Claude-Sonnet-5.md) — API Anthropic
+* [Claude-Sonnet-5.6](Claude-Sonnet-5.6.md) — Anthropic, контекст 1 000 000 токенов, 2,00 $ / 10,00 $ за 1 млн, оценки навыков 91–95
 * [DeepSeek-V4-Flash](DeepSeek-V4-Flash.md) — API DeepSeek, OpenAI-совместимый
 * [DeepSeek-V4-Pro](DeepSeek-V4-Pro.md) — API DeepSeek, OpenAI-совместимый
 * [DeepSeek-V4.1-Flash](DeepSeek-V4.1-Flash.md) — API DeepSeek, OpenAI-совместимый
@@ -39,10 +41,12 @@
 * [Gemini-4-Carbon](Gemini-4-Carbon.md) — Google, контекст 1 048 576 токенов, 2,00 $ / 10,00 $ за 1 млн, оценки навыков 91–96
 * [Gemini-4-Hydrogen](Gemini-4-Hydrogen.md) — Google, контекст 1 048 576 токенов, 1,50 $ / 7,50 $ за 1 млн, оценки навыков 88–91
 * [Gemini-4-Neon](Gemini-4-Neon.md) — Google, контекст 1 048 576 токенов, 3,00 $ / 15,00 $ за 1 млн, оценки навыков 89–94
+* [Gemini-Helium](Gemini-Helium.md) — Google, контекст 1 048 576 токенов, 1,50 $ / 7,50 $ за 1 млн, оценки навыков 89–92
 * [Gemini-Omni-Flash](Gemini-Omni-Flash.md) — текст → видео со звуком, 8 секунд, навыки `video-generate` 91
 * [GigaChat-3.5-Ultra](GigaChat-3.5-Ultra.md) — Сбер, Россия; OpenAI-совместимый
 * [GLM-5.2](GLM-5.2.md) — Z.ai / Zhipu, OpenAI-совместимый
 * [GLM-5.3](GLM-5.3.md) — Z.ai / Zhipu, OpenAI-совместимый
+* [GLM-5.4](GLM-5.4.md) — Z.ai (Zhipu), контекст 1 048 576 токенов, 1,40 $ / 4,40 $ за 1 млн, оценки навыков 86–95
 * [GPT-5.6-Sol](GPT-5.6-Sol.md) — API OpenAI, OpenAI-совместимый
 * [GPT-5.6-Terra](GPT-5.6-Terra.md) — API OpenAI, OpenAI-совместимый
 * [GPT-6-Astra](GPT-6-Astra.md) — API OpenAI, OpenAI-совместимый
@@ -57,6 +61,7 @@
 * [GPT-Image-2](GPT-Image-2.md) — текст → изображение, счёт по токенам, навыки `image-generate` 96, `image-text` 95, `image-photo` 94, `image-concept` 90
 * [Grok-4.6](Grok-4.6.md) — API xAI, OpenAI-совместимый
 * [Grok-4.7](Grok-4.7.md) — API xAI, OpenAI-совместимый
+* [Hy4.1-Flash](Hy4.1-Flash.md) — Tencent, контекст 1 048 576 токенов, 0,035 $ / 0,1405 $ за 1 млн, оценки навыков 78–83
 * [Ideogram-4.5](Ideogram-4.5.md) — текст → изображение, лучший в справочнике набор текста в кадре после Nano Banana, навыки `image-text` 96, `image-generate` 92, `image-concept` 91, `image-photo` 87
 * [Inkling-2-Mini](Inkling-2-Mini.md) — Thinking Machines, контекст 1 048 576 токенов, 0,06 $ / 0,24 $ за 1 млн, оценки навыков 78–83
 * [Inkling-2-Small](Inkling-2-Small.md) — Thinking Machines, контекст 1 048 576 токенов, 0,30 $ / 1,00 $ за 1 млн, оценки навыков 81–86
@@ -64,6 +69,7 @@
 * [Kandinsky-6.0-Pro](Kandinsky-6.0-Pro.md) — текст → видео 5 секунд со звуком, навыки `video-generate` 90
 * [Kimi-K3.1-Pro](Kimi-K3.1-Pro.md) — Moonshot AI, OpenAI-совместимый
 * [Kimi-K3](Kimi-K3.md) — Moonshot AI, OpenAI-совместимый
+* [Kimi-K3.2-Flash](Kimi-K3.2-Flash.md) — Moonshot AI, контекст 1 048 576 токенов, 0,30 $ / 1,20 $ за 1 млн, оценки навыков 84–88
 * [Kling-3.0](Kling-3.0.md) — картинка → видео со звуком, до 15 секунд, навыки `video-animate` 93
 * [Ling-3.0-Flash](Ling-3.0-Flash.md) — Ant Group, через шлюз OpenRouter
 * [Ling-3.2-Air](Ling-3.2-Air.md) — Ant Group (inclusionAI), контекст 262 144 токенов, 0,50 $ / 1,00 $ за 1 млн, оценки навыков 77–85
@@ -72,9 +78,13 @@
 * [MiniMax-H3-Max](MiniMax-H3-Max.md) — текст → видео до 15 секунд, навыки `video-generate` 92
 * [MiniMax-M3.1-Flash](MiniMax-M3.1-Flash.md) — MiniMax, OpenAI-совместимый
 * [MiniMax-M3](MiniMax-M3.md) — MiniMax, OpenAI-совместимый
+* [MiniMax-M4](MiniMax-M4.md) — MiniMax, контекст 1 000 000 токенов, 0,80 $ / 3,10 $ за 1 млн, оценки навыков 87–92
+* [Mistral-5-Flash](Mistral-5-Flash.md) — Mistral AI, контекст 1 048 576 токенов, 0,084 $ / 0,24 $ за 1 млн, оценки навыков 82–86
+* [Mistral-5-Nano](Mistral-5-Nano.md) — Mistral AI, контекст 1 048 576 токенов, 0,042 $ / 0,12 $ за 1 млн, оценки навыков 76–82
 * [Mistral-Large-3](Mistral-Large-3.md) — Mistral AI, Франция; OpenAI-совместимый
 * [Mistral-Large-4](Mistral-Large-4.md) — Mistral AI, Франция; OpenAI-совместимый
 * [Muse-Ember](Muse-Ember.md) — Meta, контекст 1 048 576 токенов, 0,10 $ / 0,50 $ за 1 млн, оценки навыков 80–85
+* [Muse-Ember-1.1](Muse-Ember-1.1.md) — Meta, контекст 1 048 576 токенов, 0,07 $ / 0,35 $ за 1 млн, оценки навыков 81–86
 * [Muse-Spark-1.2](Muse-Spark-1.2.md) — Meta, через шлюз OpenRouter
 * [Muse-Spark-1.3](Muse-Spark-1.3.md) — Meta, через шлюз OpenRouter
 * [Muse-Wonder](Muse-Wonder.md) — Meta, через шлюз OpenRouter
@@ -88,6 +98,7 @@
 * [Qwen4-Max](Qwen4-Max.md) — Alibaba, контекст 1 000 000 токенов, 1,425 $ / 4,275 $ за 1 млн, оценки навыков 88–94
 * [Seedance-2.5-I2V](Seedance-2.5-I2V.md) — картинка → видео со звуком, навыки `video-animate` 95
 * [Seedance-2.5](Seedance-2.5.md) — текст → видео до 30 секунд со звуком, навыки `video-generate` 97
+* [Seedance-2.6](Seedance-2.6.md) — текст → видео 4–30 секунд со звуком, навыки `video-generate` 98
 * [Seedream-5-Flash](Seedream-5-Flash.md) — текст → изображение, навыки `image-generate` 92, `image-concept` 90, `image-photo` 90
 * [Tripo-H3.1](Tripo-H3.1.md) — картинка → 3D-модель с PBR-текстурами, навыки `3d-image` 92
 * [Tripo-P2](Tripo-P2.md) — картинка → 3D-модель с PBR-текстурами, навыки `3d-image` 94
@@ -103,6 +114,8 @@
 * [Claude-Haiku-4.5_cli](Claude-Haiku-4.5_cli.md)
 * [Claude-Opus-5.0_cli](Claude-Opus-5.0_cli.md)
 * [Claude-Opus-5.5_cli](Claude-Opus-5.5_cli.md)
+* [Claude-Opus-5.6_cli](Claude-Opus-5.6_cli.md)
+* [Claude-Sonnet-5.6_cli](Claude-Sonnet-5.6_cli.md)
 * [Claude-Sonnet-5_cli](Claude-Sonnet-5_cli.md)
 * [Gemini-3.1-Pro_cli](Gemini-3.1-Pro_cli.md)
 * [GPT-6-Sol_cli](GPT-6-Sol_cli.md)
@@ -113,6 +126,7 @@
 
 **Локальные (считает ваш компьютер)**
 
+* [Muse-Glimmer-1.5-30B-Local](Muse-Glimmer-1.5-30B-Local.md) — тексты и код, оценки навыков 77–84
 * [Muse-Glimmer-30B-Local](Muse-Glimmer-30B-Local.md) — тексты и код, оценки навыков 73–80
 * [Qwen3.5-4B-Local](Qwen3.5-4B-Local.md) — лёгкая работа с текстом и разбор данных, оценки навыков 62–74
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — код и тексты, оценки навыков 75–82

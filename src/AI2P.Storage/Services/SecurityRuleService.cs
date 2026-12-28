@@ -53,13 +53,14 @@ public sealed class SecurityRuleService
     }
 
     /// <summary>
-    /// Владелец правила (ТЗ гл. 6, этап 42). Правила доступа к ФАЙЛОВОЙ СИСТЕМЕ зависят от
-    /// сервера — пути на разных компьютерах разные, — поэтому у них свой сервер, и правятся
-    /// они только на нём. Все остальные правила безопасности от сервера не зависят и
-    /// правятся на дирижёре (владельца нет).
+    /// Владелец правила (ТЗ гл. 6, этап 42; T-996-S0). ЛЮБОЕ правило безопасности по своей
+    /// сути локально: каталоги — пути этого компьютера, команды ОС, действия AI2P и плагины
+    /// исполняются на том сервере, где идёт задание, — так запускают локальное ПО. Поэтому
+    /// правило принадлежит серверу, на котором его завели, правится только на нём и
+    /// действует только на нём; на каждом сервере права выдаются отдельно. Правила без
+    /// сервера (заведённые до T-996-S0) по-прежнему общие и правятся на дирижёре.
     /// </summary>
-    private string? OwnerFor(SecurityRule rule) =>
-        rule.Target == SecurityTarget.Directory ? _scope.ServerId : null;
+    private string? OwnerFor(SecurityRule rule) => _scope.ServerId;
 
     private SecurityRule Decorate(SecurityRule rule)
     {
@@ -71,7 +72,7 @@ public sealed class SecurityRuleService
     public SecurityRule Create(SecurityRule rule, string? actorId)
     {
         Validate(rule);
-        // правила доступа к ФС — свои на каждом сервере, остальные ведёт дирижёр (ТЗ гл. 6)
+        // все правила — свои на каждом сервере (ТЗ гл. 6, T-996-S0)
         rule.ServerId = OwnerFor(rule);
         _scope.EnsureCanWrite(rule.ServerId, Loc.T("msg.securityRule.1"));
         var now = DateTime.UtcNow;
@@ -162,8 +163,8 @@ public sealed class SecurityRuleService
         }
 
         // складывание: нижний уровень перезаписывает одинаковое правило верхнего.
-        // ЧУЖИЕ правила доступа к ФС отбрасываются (ТЗ гл. 6, этап 42): они описывают пути
-        // другого компьютера, и применять их здесь бессмысленно и опасно
+        // ЧУЖИЕ правила отбрасываются (ТЗ гл. 6, этап 42; T-996-S0): они выданы для другого
+        // компьютера, и права на каждом сервере выдаются отдельно
         var effective = new Dictionary<string, SecurityRule>(StringComparer.OrdinalIgnoreCase);
         foreach (var rule in layers.SelectMany(l => l).Where(r => IsForThisServer(r)))
         {
@@ -173,13 +174,12 @@ public sealed class SecurityRuleService
     }
 
     /// <summary>
-    /// Правило действует на ЭТОМ сервере (ТЗ гл. 6, этап 42): правило доступа к ФС — только
-    /// своё, остальные — любые (они от сервера не зависят). Правило без сервера считается
-    /// общим: так выглядят правила, заведённые до появления кластера.
+    /// Правило действует на ЭТОМ сервере (ТЗ гл. 6, этап 42; T-996-S0): правило с сервером —
+    /// только своё, какого бы вида оно ни было. Правило без сервера считается общим: так
+    /// выглядят правила, заведённые до появления кластера и до T-996-S0.
     /// </summary>
     private bool IsForThisServer(SecurityRule rule) =>
-        rule.Target != SecurityTarget.Directory
-        || rule.ServerId is not { Length: > 0 }
+        rule.ServerId is not { Length: > 0 }
         || rule.ServerId == _scope.ServerId;
 
     /// <summary>Идентичность правила для перекрытия уровней: target + pattern + ops.</summary>

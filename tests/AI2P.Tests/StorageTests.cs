@@ -437,8 +437,13 @@ public sealed class AiModelAndExecutorTests : IDisposable
         // + 2 записи актуализации справочника по рынку (T-959-S0, сверка 14.12.2026:
         //   GPT-6.3-Astra — текст, Qwen4-35B-A3B-Local — локальная llama.cpp)
         // + 4 записи DINOv2 ViT-S/B/L/g-14 (T-987-S0: веса для плагина model.dinov2)
+        // + 6 записей актуализации справочника по рынку (T-1003-S0, сверка 22.12.2026:
+        //   Claude-Opus-5.6, Claude-Sonnet-5.6, Gemini-Helium, Mistral-5-Flash, Mistral-5-Nano,
+        //   Muse-Ember-1.1 — текст, облачные, без манифеста)
+        // + 2 записи Claude CLI (T-1006-S0, сверка 22.12.2026 на Claude Code 2.1.355:
+        //   Claude-Opus-5.6_cli, Claude-Sonnet-5.6_cli)
         // — точный состав проверяет T214Tests
-        Assert.Equal(133, models.Count);
+        Assert.Equal(147, models.Count);
         Assert.All(models, m => Assert.False(m.IsCustom));           // из дистрибутива
         var claude = models.Single(m => m.Name == "Claude-Fable-5");
         Assert.Equal($"models/profile_{claude.Id}.json", claude.ProfilePath);

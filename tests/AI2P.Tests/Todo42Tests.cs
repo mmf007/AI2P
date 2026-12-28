@@ -427,8 +427,47 @@ public sealed class Todo42Tests : IDisposable
     }
 
     [Fact]
-    public void Non_Filesystem_Rules_Stay_Common_And_Belong_To_The_Conductor()
+    public void Action_And_Plugin_Rules_Are_Granted_On_Each_Server_Separately()
     {
+        // T-996-S0: права на действия и плагины локальны — второй сервер выдаёт их сам
+        var task = Tasks(ConductorScope).Create(new TaskItem { Title = "задача" }, "", "", null);
+        foreach (var target in new[] { SecurityTarget.Action, SecurityTarget.Plugin, SecurityTarget.OsCommand })
+        {
+            var rule = Security(OtherScope).Create(new SecurityRule
+            {
+                Scope = SecurityScope.Global,
+                Target = target,
+                Permission = SecurityPermission.Allow,
+                Pattern = target == SecurityTarget.Action ? "AI2P.Files.Read" : "tool.ffmpeg",
+                OpUse = target == SecurityTarget.Plugin,
+                OpRun = target == SecurityTarget.Plugin,
+            }, null);
+            Assert.Equal(OtherId, rule.ServerId);
+            Assert.False(Security(OtherScope).List(SecurityScope.Global, null).Single(r => r.Id == rule.Id).IsReadOnly);
+            // действует только на своём сервере
+            Assert.Contains(Security(OtherScope).EffectiveForTask(task), r => r.Id == rule.Id);
+            Assert.DoesNotContain(Security(ConductorScope).EffectiveForTask(task), r => r.Id == rule.Id);
+            // дирижёр чужое правило не правит
+            Assert.Throws<ArgumentException>(() => Security(ConductorScope).Delete(rule.Id, null));
+            Security(OtherScope).Delete(rule.Id, null);
+        }
+
+        // и дирижёр выдаёт права себе: правило его, на втором сервере не действует
+        var own = Security(ConductorScope).Create(new SecurityRule
+        {
+            Scope = SecurityScope.Global,
+            Target = SecurityTarget.Action,
+            Permission = SecurityPermission.Allow,
+            Pattern = "AI2P.Files.Read",
+        }, null);
+        Assert.Equal(ConductorId, own.ServerId);
+        Assert.DoesNotContain(Security(OtherScope).EffectiveForTask(task), r => r.Id == own.Id);
+    }
+
+    [Fact]
+    public void Legacy_Rules_Without_Server_Stay_Common()
+    {
+        // правило, заведённое до T-996-S0 (server_id пуст), по-прежнему общее
         var rule = Security(ConductorScope).Create(new SecurityRule
         {
             Scope = SecurityScope.Global,
@@ -436,12 +475,12 @@ public sealed class Todo42Tests : IDisposable
             Permission = SecurityPermission.Allow,
             Pattern = "AI2P.Files.Read",
         }, null);
-
-        Assert.Null(rule.ServerId);
-        // остальные правила от сервера не зависят: на втором сервере они действуют так же
+        using (var conn = _f.Db.Open())
+        {
+            Sql.Exec(conn, null, "UPDATE security_rules SET server_id=NULL WHERE id=@id", ("@id", rule.Id));
+        }
         var task = Tasks(ConductorScope).Create(new TaskItem { Title = "задача" }, "", "", null);
         Assert.Contains(Security(OtherScope).EffectiveForTask(task), r => r.Id == rule.Id);
-        // но правит их дирижёр
         Assert.Throws<ArgumentException>(() => Security(OtherScope).Delete(rule.Id, null));
     }
 

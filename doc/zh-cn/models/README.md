@@ -21,8 +21,10 @@
 * [Claude-Haiku-5.5](Claude-Haiku-5.5.md)
 * [Claude-Opus-5.0](Claude-Opus-5.0.md)
 * [Claude-Opus-5.5](Claude-Opus-5.5.md)
+* [Claude-Opus-5.6](Claude-Opus-5.6.md) — Anthropic，上下文 1 000 000 令牌，每百万 4,00 $ / 20,00 $，技能评分 94–99
 * [Claude-Sonnet-5.5](Claude-Sonnet-5.5.md)
 * [Claude-Sonnet-5](Claude-Sonnet-5.md)
+* [Claude-Sonnet-5.6](Claude-Sonnet-5.6.md) — Anthropic，上下文 1 000 000 令牌，每百万 2,00 $ / 10,00 $，技能评分 91–95
 * [DeepSeek-V4-Flash](DeepSeek-V4-Flash.md)
 * [DeepSeek-V4-Pro](DeepSeek-V4-Pro.md)
 * [DeepSeek-V4.1-Flash](DeepSeek-V4.1-Flash.md)
@@ -39,10 +41,12 @@
 * [Gemini-4-Carbon](Gemini-4-Carbon.md) — Google，上下文 1 048 576 令牌，每百万 2,00 $ / 10,00 $，技能评分 91–96
 * [Gemini-4-Hydrogen](Gemini-4-Hydrogen.md) — Google，上下文 1 048 576 令牌，每百万 1,50 $ / 7,50 $，技能评分 88–91
 * [Gemini-4-Neon](Gemini-4-Neon.md) — Google，上下文 1 048 576 令牌，每百万 3,00 $ / 15,00 $，技能评分 89–94
+* [Gemini-Helium](Gemini-Helium.md) — Google，上下文 1 048 576 令牌，每百万 1,50 $ / 7,50 $，技能评分 89–92
 * [Gemini-Omni-Flash](Gemini-Omni-Flash.md) — 文本 → 带声音的视频，8 秒，技能 `video-generate` 91
 * [GigaChat-3.5-Ultra](GigaChat-3.5-Ultra.md)
 * [GLM-5.2](GLM-5.2.md)
 * [GLM-5.3](GLM-5.3.md)
+* [GLM-5.4](GLM-5.4.md) — Z.ai (Zhipu)，上下文 1 048 576 令牌，每百万 1,40 $ / 4,40 $，技能评分 86–95
 * [GPT-5.6-Sol](GPT-5.6-Sol.md)
 * [GPT-5.6-Terra](GPT-5.6-Terra.md)
 * [GPT-6-Astra](GPT-6-Astra.md)
@@ -57,6 +61,7 @@
 * [GPT-Image-2](GPT-Image-2.md) — 文本 → 图像，按令牌计费，技能 `image-generate` 96、`image-text` 95、`image-photo` 94、`image-concept` 90
 * [Grok-4.6](Grok-4.6.md)
 * [Grok-4.7](Grok-4.7.md)
+* [Hy4.1-Flash](Hy4.1-Flash.md) — Tencent，上下文 1 048 576 令牌，每百万 0,035 $ / 0,1405 $，技能评分 78–83
 * [Ideogram-4.5](Ideogram-4.5.md) — 文本 → 图像，画面内排版在目录中仅次于 Nano Banana，技能 `image-text` 96、`image-generate` 92、`image-concept` 91、`image-photo` 87
 * [Inkling-2-Mini](Inkling-2-Mini.md) — Thinking Machines，上下文 1 048 576 令牌，每百万 0,06 $ / 0,24 $，技能评分 78–83
 * [Inkling-2-Small](Inkling-2-Small.md) — Thinking Machines，上下文 1 048 576 令牌，每百万 0,30 $ / 1,00 $，技能评分 81–86
@@ -64,6 +69,7 @@
 * [Kandinsky-6.0-Pro](Kandinsky-6.0-Pro.md) — 文本 → 带声音的 5 秒视频，技能 `video-generate` 90
 * [Kimi-K3.1-Pro](Kimi-K3.1-Pro.md)
 * [Kimi-K3](Kimi-K3.md)
+* [Kimi-K3.2-Flash](Kimi-K3.2-Flash.md) — Moonshot AI，上下文 1 048 576 令牌，每百万 0,30 $ / 1,20 $，技能评分 84–88
 * [Kling-3.0](Kling-3.0.md) — 图片 → 带声音的视频，最长 15 秒，技能 `video-animate` 93
 * [Ling-3.0-Flash](Ling-3.0-Flash.md)
 * [Ling-3.2-Air](Ling-3.2-Air.md) — Ant Group (inclusionAI)，上下文 262 144 令牌，每百万 0,50 $ / 1,00 $，技能评分 77–85
@@ -72,9 +78,13 @@
 * [MiniMax-H3-Max](MiniMax-H3-Max.md) — 文本 → 最长 15 秒的视频，技能 `video-generate` 92
 * [MiniMax-M3.1-Flash](MiniMax-M3.1-Flash.md)
 * [MiniMax-M3](MiniMax-M3.md)
+* [MiniMax-M4](MiniMax-M4.md) — MiniMax，上下文 1 000 000 令牌，每百万 0,80 $ / 3,10 $，技能评分 87–92
+* [Mistral-5-Flash](Mistral-5-Flash.md) — Mistral AI，上下文 1 048 576 令牌，每百万 0,084 $ / 0,24 $，技能评分 82–86
+* [Mistral-5-Nano](Mistral-5-Nano.md) — Mistral AI，上下文 1 048 576 令牌，每百万 0,042 $ / 0,12 $，技能评分 76–82
 * [Mistral-Large-3](Mistral-Large-3.md)
 * [Mistral-Large-4](Mistral-Large-4.md)
 * [Muse-Ember](Muse-Ember.md) — Meta，上下文 1 048 576 令牌，每百万 0,10 $ / 0,50 $，技能评分 80–85
+* [Muse-Ember-1.1](Muse-Ember-1.1.md) — Meta，上下文 1 048 576 令牌，每百万 0,07 $ / 0,35 $，技能评分 81–86
 * [Muse-Spark-1.2](Muse-Spark-1.2.md)
 * [Muse-Spark-1.3](Muse-Spark-1.3.md)
 * [Muse-Wonder](Muse-Wonder.md)
@@ -88,6 +98,7 @@
 * [Qwen4-Max](Qwen4-Max.md) — Alibaba，上下文 1 000 000 令牌，每百万 1,425 $ / 4,275 $，技能评分 88–94
 * [Seedance-2.5-I2V](Seedance-2.5-I2V.md) — 图片 → 带声视频，技能 `video-animate` 95
 * [Seedance-2.5](Seedance-2.5.md) — 文本 → 最长 30 秒的带声视频，技能 `video-generate` 97
+* [Seedance-2.6](Seedance-2.6.md) — 文本 → 4–30 秒带声音的视频，技能 `video-generate` 98
 * [Seedream-5-Flash](Seedream-5-Flash.md) — 文本 → 图像，技能 `image-generate` 92、`image-concept` 90、`image-photo` 90
 * [Tripo-H3.1](Tripo-H3.1.md) — 图片 → 带 PBR 贴图的 3D 模型，技能 `3d-image` 92
 * [Tripo-P2](Tripo-P2.md) — 图片 → 带 PBR 贴图的 3D 模型，技能 `3d-image` 94
@@ -103,6 +114,8 @@
 * [Claude-Haiku-4.5_cli](Claude-Haiku-4.5_cli.md)
 * [Claude-Opus-5.0_cli](Claude-Opus-5.0_cli.md)
 * [Claude-Opus-5.5_cli](Claude-Opus-5.5_cli.md)
+* [Claude-Opus-5.6_cli](Claude-Opus-5.6_cli.md)
+* [Claude-Sonnet-5.6_cli](Claude-Sonnet-5.6_cli.md)
 * [Claude-Sonnet-5_cli](Claude-Sonnet-5_cli.md)
 * [Gemini-3.1-Pro_cli](Gemini-3.1-Pro_cli.md)
 * [GPT-6-Sol_cli](GPT-6-Sol_cli.md)
@@ -113,6 +126,7 @@
 
 **本地（由您的计算机计算）**
 
+* [Muse-Glimmer-1.5-30B-Local](Muse-Glimmer-1.5-30B-Local.md) — 文本和代码，技能评分 77–84
 * [Muse-Glimmer-30B-Local](Muse-Glimmer-30B-Local.md) — 文本和代码，技能评分 73–80
 * [Qwen3.5-4B-Local](Qwen3.5-4B-Local.md) — 轻量文本处理与数据分析，技能评分 62–74
 * [Qwen3.6-27B-Local](Qwen3.6-27B-Local.md) — 代码和文本，技能评分 75–82

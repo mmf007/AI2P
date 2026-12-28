@@ -3771,5 +3771,6 @@
   "msg.githubPr.5": "该章节已有条目「{0}」，无需 PR。",
   "prompt.tasks.githubPr.1": "错误：未连接 GitHub 导入，没有用于 PR 的令牌。",
   "prompt.tasks.githubPr.2": "PR 已提交：{0}",
-  "msg.agentCli.githubPr": "<所有者/仓库> --section … --line … --title … [--body …] [--path README.md]  向他人的 awesome 列表提交 PR（每天最多一个）"
+  "msg.agentCli.githubPr": "<所有者/仓库> --section … --line … --title … [--body …] [--path README.md]  向他人的 awesome 列表提交 PR（每天最多一个）",
+  "msg.agentCli.machineLoad": "[--sampleMs 1000]  计算机负载：CPU、内存、页面文件、按引擎划分的 GPU（3D、Cuda…）以及显存"
 }

@@ -69,9 +69,9 @@ public sealed class Todo36_3Tests : IDisposable
         // T-431-S0 — двенадцать CLI-записей: у них манифест собирается из справочника пакетов
         // (Node.js + программа CLI), шесть Claude-*_cli и шесть CLI других вендоров;
         // T-469-S0 — три локальные Kandinsky 6.0; T-959-S0 — Qwen4-35B-A3B-Local;
-        // T-987-S0 — четыре записи весов DINOv2)
+        // T-987-S0 — четыре записи весов DINOv2; T-1054-S0 — Muse-Glimmer-1.5-30B-Local)
         var all = service.StatusAll();
-        Assert.Equal(51, all.Count);
+        Assert.Equal(52, all.Count);
         Assert.Equal(12, all.Count(s => s.Cli));
         Assert.Contains(all, s => s.ModelId == KandinskyId);
     }

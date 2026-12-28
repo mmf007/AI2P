@@ -587,6 +587,9 @@ public sealed class TaskToolset
               "required": ["repo", "section", "line", "title"]
             }
             """),
+        // загрузка компьютера сервера: CPU, память, подкачка, GPU по движкам (T-999-S0)
+        new("get_machine_load", "",
+            """{ "type": "object", "properties": { "sampleMs": { "type": "integer" } } }"""),
     ];
 
     /// <summary>Имена инструментов заданий — для диспетчеризации в AgentToolset.</summary>
@@ -602,6 +605,9 @@ public sealed class TaskToolset
             {
                 "get_parent_task" => GetParentTask(),
                 "get_sibling_tasks" => GetSiblingTasks(),
+                "get_machine_load" => await Task.Run(() => MachineLoad.Collect(
+                    args.ValueKind == JsonValueKind.Object && args.TryGetProperty("sampleMs", out var sm)
+                        && sm.TryGetInt32(out var ms) ? ms : 1000), ct),
                 "get_child_tasks" => GetChildTasks(args),
                 "set_task_status" => SetTaskStatus(args),
                 "restart_task_for_recheck" => RestartTaskForRecheck(args),

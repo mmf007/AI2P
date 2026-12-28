@@ -3771,5 +3771,6 @@
   "msg.githubPr.5": "The section already has the item “{0}” — no PR needed.",
   "prompt.tasks.githubPr.1": "Error: GitHub import is not connected — there is no token for a PR.",
   "prompt.tasks.githubPr.2": "PR opened: {0}",
-  "msg.agentCli.githubPr": "<owner/repo> --section … --line … --title … [--body …] [--path README.md]  open a PR to someone's awesome list (at most one per day)"
+  "msg.agentCli.githubPr": "<owner/repo> --section … --line … --title … [--body …] [--path README.md]  open a PR to someone's awesome list (at most one per day)",
+  "msg.agentCli.machineLoad": "[--sampleMs 1000]  computer load: CPU, memory, page file, GPU by engine (3D, Cuda…) and video memory"
 }

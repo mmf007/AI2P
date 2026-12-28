@@ -312,6 +312,23 @@ public static class Upgrade
                         retired);
                 }
             }),
+
+        // T-1054-S0: обход рынка 28.12.2026 добавил в RetiredSeedModels Ling-3.0-Flash —
+        // шлюз OpenRouter убрал её идентификатор, запросы к ней отвечают 404.
+        new Step(230, "погасить записи справочника моделей, устаревшие к версии 1.230",
+            registry =>
+            {
+                var retired = 0;
+                foreach (var org in registry.Orgs.List(includeInactive: true))
+                {
+                    retired += registry.Context(org).Models.RetireOutdatedSeedModels();
+                }
+                if (retired > 0)
+                {
+                    Log.Information("AI2P: погашено устаревших записей справочника моделей: {Count}",
+                        retired);
+                }
+            }),
     ];
 
     /// <summary>

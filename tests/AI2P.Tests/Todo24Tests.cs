@@ -51,8 +51,9 @@ public sealed class ActionCatalogTests : IDisposable
         // + T-826-S0: devto_publish — публикация статьи на dev.to (плагин publish.devto)
         // + T-827-S0 (v34): telegram_channel_post — пост в свой Telegram-канал проекта
         // + T-828-S0 (v35): github_pull_request — PR в чужой awesome-список на GitHub
-        Assert.Equal(57, ru.Count);
-        Assert.Equal(57, en.Count);
+        // + T-999-S0 (v36): get_machine_load — загрузка компьютера (CPU, память, подкачка, GPU)
+        Assert.Equal(58, ru.Count);
+        Assert.Equal(58, en.Count);
         Assert.Null(ru.Single(a => a.Code == "AI2P.Archives.AutoRun").ToolName);
         // действие заданий-соседей есть на обоих языках и привязано к инструменту
         Assert.Equal("get_sibling_tasks", ru.Single(a => a.Code == "AI2P.Tasks.GetSiblings").ToolName);
@@ -159,7 +160,7 @@ public sealed class ActionCatalogTests : IDisposable
         actions.Seed();
 
         var de = actions.List("de");
-        Assert.Equal(57, de.Count); // все действия видны и на новом языке
+        Assert.Equal(58, de.Count); // все действия видны и на новом языке
         Assert.Equal("Projektdatei lesen", de.Single(a => a.Code == "AI2P.Files.Read").Title);
         // непереведённые — фолбэк на en
         Assert.Contains("List files", de.Single(a => a.Code == "AI2P.Files.List").Prompt);

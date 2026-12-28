@@ -1,5 +1,5 @@
 {
-  "seedVersion": 35,
+  "seedVersion": 36,
   "actions": [
     {
       "id": "ac710000-0000-4000-9000-000000000001",
@@ -453,6 +453,14 @@
       "title": "Post to own Telegram channel",
       "hint": "The agent posts to the project's OWN Telegram channel through a bot (Bot API sendMessage / sendPhoto, HTML markup). The channel must be in the allow list in the server's config.json (plugins[\"telegram.channel\"].channels), the bot token lives in secrets/plugin.telegram.channel.token.json; a human adds the bot as a channel admin. Third-party topic chats stay with humans. CLI agent: \"ai2p call telegram_channel_post\". A deny/confirm rule on this code or a \"plugins and MCP\" rule on telegram.channel closes it (T-827-S0).",
       "prompt": "Publish a post to the project's own Telegram channel. Parameters: channel — a channel from the allow list (@name or numeric id); path — the text file path from the project root, text in Telegram HTML markup (<b>, <i>, <a href>, <code>, <pre>; line breaks as is, no <br> or <p>); image — optional image from the project folder (.jpg/.png/.webp/.gif). Without an image the text is up to 4096 characters, with an image the caption is up to 1024. The answer is the message link t.me/<channel>/<id>. Publish only when the task explicitly says so; never write to third-party chats or groups."
+    },
+    {
+      "id": "ac710000-0000-4000-9000-000000000058",
+      "code": "AI2P.System.Load",
+      "tool": "get_machine_load",
+      "title": "计算机负载",
+      "hint": "代理读取服务器所在计算机的当前负载（T-999-S0）：CPU、已用和可用内存、提交限制、页面文件大小和使用量、按引擎划分的 GPU 负载（3D、Cuda、Copy、VideoDecode、VideoEncode、Compute…）以及显存（专用和共享；NVIDIA 还通过 nvidia-smi 给出总量/已用/可用、温度和功率）。只读。CLI 代理：命令「ai2p load」。针对此代码的 deny/confirm 安全规则会关闭此能力。",
+      "prompt": "获取服务器所在计算机的当前负载：CPU（%）、内存（总量/已用/可用，MB）、提交限制（commit）、页面文件（大小/已用/可用）、GPU——按引擎划分的负载（3D、Cuda、Copy、VideoDecode、VideoEncode…）和显存（dedicatedUsedMb/sharedUsedMb；NVIDIA 的 nvidia 块：memoryTotalMb/UsedMb/FreeMb、温度、功率）。返回 JSON。参数 sampleMs —— 百分比采样间隔，毫秒（200–5000，默认 1000）。在繁重工作（训练、生成、构建）之前使用，以判断资源是否足够。"
     }
   ]
 }

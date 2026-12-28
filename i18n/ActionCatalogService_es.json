@@ -1,5 +1,5 @@
 {
-  "seedVersion": 35,
+  "seedVersion": 36,
   "actions": [
     {
       "id": "ac710000-0000-4000-9000-000000000001",
@@ -453,6 +453,14 @@
       "title": "Post to own Telegram channel",
       "hint": "The agent posts to the project's OWN Telegram channel through a bot (Bot API sendMessage / sendPhoto, HTML markup). The channel must be in the allow list in the server's config.json (plugins[\"telegram.channel\"].channels), the bot token lives in secrets/plugin.telegram.channel.token.json; a human adds the bot as a channel admin. Third-party topic chats stay with humans. CLI agent: \"ai2p call telegram_channel_post\". A deny/confirm rule on this code or a \"plugins and MCP\" rule on telegram.channel closes it (T-827-S0).",
       "prompt": "Publish a post to the project's own Telegram channel. Parameters: channel — a channel from the allow list (@name or numeric id); path — the text file path from the project root, text in Telegram HTML markup (<b>, <i>, <a href>, <code>, <pre>; line breaks as is, no <br> or <p>); image — optional image from the project folder (.jpg/.png/.webp/.gif). Without an image the text is up to 4096 characters, with an image the caption is up to 1024. The answer is the message link t.me/<channel>/<id>. Publish only when the task explicitly says so; never write to third-party chats or groups."
+    },
+    {
+      "id": "ac710000-0000-4000-9000-000000000058",
+      "code": "AI2P.System.Load",
+      "tool": "get_machine_load",
+      "title": "Carga del equipo",
+      "hint": "El agente lee la carga actual del equipo del servidor (T-999-S0): CPU, memoria usada y libre, límite de asignación, tamaño y uso del archivo de paginación, carga de GPU por motor (3D, Cuda, Copy, VideoDecode, VideoEncode, Compute…) y memoria de vídeo (dedicada y compartida; en NVIDIA también total/usada/libre, temperatura y potencia vía nvidia-smi). Solo lectura. Agente CLI: el comando «ai2p load». Una regla de seguridad deny/confirm sobre este código cierra la posibilidad.",
+      "prompt": "Obtener la carga actual del equipo donde corre el servidor: CPU (%), memoria (total/usada/libre, MB), límite de asignación (commit), archivos de paginación (tamaño/usado/libre), GPU — carga por motor (3D, Cuda, Copy, VideoDecode, VideoEncode…) y memoria de vídeo (dedicatedUsedMb/sharedUsedMb; en NVIDIA el bloque nvidia: memoryTotalMb/UsedMb/FreeMb, temperatura, potencia). La respuesta es JSON. Parámetro sampleMs — intervalo de medición de porcentajes en ms (200–5000, por defecto 1000). Úsalo antes de un trabajo pesado (entrenamiento, generación, compilación) para decidir si los recursos bastan."
     }
   ]
 }

@@ -3771,5 +3771,6 @@
   "msg.githubPr.5": "A secção já tem o item «{0}» — não é preciso PR.",
   "prompt.tasks.githubPr.1": "Erro: a importação do GitHub não está ligada — não há token para o PR.",
   "prompt.tasks.githubPr.2": "PR aberto: {0}",
-  "msg.agentCli.githubPr": "<dono/repositório> --section … --line … --title … [--body …] [--path README.md]  abrir um PR numa lista awesome alheia (no máximo um por dia)"
+  "msg.agentCli.githubPr": "<dono/repositório> --section … --line … --title … [--body …] [--path README.md]  abrir um PR numa lista awesome alheia (no máximo um por dia)",
+  "msg.agentCli.machineLoad": "[--sampleMs 1000]  carga do computador: CPU, memória, arquivo de paginação, GPU por mecanismo (3D, Cuda…) e memória de vídeo"
 }

@@ -2389,6 +2389,100 @@ public sealed class AiModelService
               "cost":    { "in_per_1m": 0.0, "out_per_1m": 0.0 }
             }
             """),
+        // T-1006-S0: Opus 5.6 и Sonnet 5.6 по CLI. Живой запуск 22.12.2026 на Claude Code
+        // 2.1.355: `claude -p --model claude-opus-5-6` и `--model claude-sonnet-5-6` дают код
+        // возврата 0 и modelUsage ровно с запрошенным id; алиас `sonnet` уже означает
+        // claude-sonnet-5-6. Оценки навыков — как у API-записей …145/…146 (T-1003-S0).
+        ("6f1a45e0-0d31-4c65-9a01-000000000151", "Claude-Opus-5.6_cli",
+            """
+            {
+              "_seed": 22,
+              "provider": "anthropic",
+              "transport": "cli",
+              "cliCommand": "claude --permission-mode acceptEdits",
+              "model": "claude-opus-5-6",
+              "baseUrl": "",
+              "secretRef": "",
+              "params": {},
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "claude-opus-5-6",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "application/pdf"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",           "score": 99 },
+                { "name": "code-review",          "score": 98 },
+                { "name": "code-debug",           "score": 98 },
+                { "name": "code-test",            "score": 96 },
+                { "name": "code-refactor",        "score": 97 },
+                { "name": "text-write",           "score": 96 },
+                { "name": "text-docs",            "score": 96 },
+                { "name": "text-edit",            "score": 95 },
+                { "name": "text-translate",       "score": 94 },
+                { "name": "text-summarize",       "score": 97 },
+                { "name": "analyze-requirements", "score": 98 },
+                { "name": "analyze-plan",         "score": 98 },
+                { "name": "analyze-data",         "score": 97 }
+              ],
+              "limits":  { "context": 1000000, "max_output": 128000 },
+              "cost":    { "in_per_1m": 0.0, "out_per_1m": 0.0 }
+            }
+            """),
+        ("6f1a45e0-0d31-4c65-9a01-000000000152", "Claude-Sonnet-5.6_cli",
+            """
+            {
+              "_seed": 22,
+              "provider": "anthropic",
+              "transport": "cli",
+              "cliCommand": "claude --permission-mode acceptEdits",
+              "model": "claude-sonnet-5-6",
+              "baseUrl": "",
+              "secretRef": "",
+              "params": {},
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "claude-sonnet-5-6",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "application/pdf"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",           "score": 95 },
+                { "name": "code-review",          "score": 94 },
+                { "name": "code-debug",           "score": 93 },
+                { "name": "code-test",            "score": 92 },
+                { "name": "code-refactor",        "score": 94 },
+                { "name": "text-write",           "score": 92 },
+                { "name": "text-docs",            "score": 93 },
+                { "name": "text-edit",            "score": 91 },
+                { "name": "text-translate",       "score": 92 },
+                { "name": "text-summarize",       "score": 94 },
+                { "name": "analyze-requirements", "score": 93 },
+                { "name": "analyze-plan",         "score": 92 },
+                { "name": "analyze-data",         "score": 92 }
+              ],
+              "limits":  { "context": 1000000, "max_output": 128000 },
+              "cost":    { "in_per_1m": 0.0, "out_per_1m": 0.0 }
+            }
+            """),
         ("6f1a45e0-0d31-4c65-9a01-000000000011", "Claude-Haiku-4.5",
             """
             {
@@ -7769,6 +7863,587 @@ public sealed class AiModelService
               "cost":    { "in_per_1m": 0.0, "out_per_1m": 0.0 }
             }
             """),
+        // ---------------------------------------------------------------------------------
+        // T-1003-S0 (актуализация 22.12.2026): записи …145–…150. Идентификаторы, цены и
+        // модальности сверены запросом к каталогу OpenRouter (без ключа). Суфлёр не нужен ни одной: все записи облачные, а
+        // управляющий json суфлёра читает только ComfyUiConnector.
+        // ---------------------------------------------------------------------------------
+
+        // Claude-Opus-5.6 (каталог OpenRouter: anthropic/claude-opus-5.6, 21.12.2026), $4.0/$20.0 за миллион, контекст 1000000.
+        ("6f1a45e0-0d31-4c65-9a01-000000000145", "Claude-Opus-5.6",
+            """
+            {
+              "_seed": 22,
+              "provider": "anthropic",
+              "model": "claude-opus-5-6",
+              "baseUrl": "",
+              "secretRef": "anthropic.apiKey",
+              "params": { "maxTokens": 16000, "effort": "high", "fallbacks": ["claude-opus-5-5", "claude-opus-5"] },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "claude-opus-5-6",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "application/pdf"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 99 },
+                { "name": "code-review",         "score": 98 },
+                { "name": "code-debug",          "score": 98 },
+                { "name": "code-test",           "score": 96 },
+                { "name": "code-refactor",       "score": 97 },
+                { "name": "text-write",          "score": 96 },
+                { "name": "text-docs",           "score": 96 },
+                { "name": "text-edit",           "score": 95 },
+                { "name": "text-translate",      "score": 94 },
+                { "name": "text-summarize",      "score": 97 },
+                { "name": "analyze-requirements", "score": 98 },
+                { "name": "analyze-plan",        "score": 98 },
+                { "name": "analyze-data",        "score": 97 }
+              ],
+              "limits":  { "context": 1000000, "max_output": 128000 },
+              "cost":    { "in_per_1m": 4.0, "out_per_1m": 20.0 }
+            }
+            """),
+
+        // Claude-Sonnet-5.6 (каталог OpenRouter: anthropic/claude-sonnet-5.6, 21.12.2026), $2.0/$10.0 за миллион, контекст 1000000.
+        ("6f1a45e0-0d31-4c65-9a01-000000000146", "Claude-Sonnet-5.6",
+            """
+            {
+              "_seed": 22,
+              "provider": "anthropic",
+              "model": "claude-sonnet-5-6",
+              "baseUrl": "",
+              "secretRef": "anthropic.apiKey",
+              "params": { "maxTokens": 16000, "effort": "high", "fallbacks": ["claude-sonnet-5-5", "claude-sonnet-5"] },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "claude-sonnet-5-6",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "application/pdf"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 95 },
+                { "name": "code-review",         "score": 94 },
+                { "name": "code-debug",          "score": 93 },
+                { "name": "code-test",           "score": 92 },
+                { "name": "code-refactor",       "score": 94 },
+                { "name": "text-write",          "score": 92 },
+                { "name": "text-docs",           "score": 93 },
+                { "name": "text-edit",           "score": 91 },
+                { "name": "text-translate",      "score": 92 },
+                { "name": "text-summarize",      "score": 94 },
+                { "name": "analyze-requirements", "score": 93 },
+                { "name": "analyze-plan",        "score": 92 },
+                { "name": "analyze-data",        "score": 92 }
+              ],
+              "limits":  { "context": 1000000, "max_output": 128000 },
+              "cost":    { "in_per_1m": 2.0, "out_per_1m": 10.0 }
+            }
+            """),
+
+        // Gemini-Helium (каталог OpenRouter: google/gemini-helium, 18.12.2026), $1.5/$7.5 за миллион, контекст 1048576.
+        ("6f1a45e0-0d31-4c65-9a01-000000000147", "Gemini-Helium",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "gemini-helium",
+              "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+              "secretRef": "google.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "gemini-helium",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "application/pdf", "audio/*", "video/*"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 92 },
+                { "name": "code-review",         "score": 91 },
+                { "name": "code-debug",          "score": 91 },
+                { "name": "code-test",           "score": 89 },
+                { "name": "code-refactor",       "score": 90 },
+                { "name": "text-write",          "score": 90 },
+                { "name": "text-docs",           "score": 89 },
+                { "name": "text-edit",           "score": 89 },
+                { "name": "text-translate",      "score": 90 },
+                { "name": "text-summarize",      "score": 92 },
+                { "name": "analyze-requirements", "score": 90 },
+                { "name": "analyze-plan",        "score": 90 },
+                { "name": "analyze-data",        "score": 90 }
+              ],
+              "limits":  { "context": 1048576, "max_output": 65536 },
+              "cost":    { "in_per_1m": 1.5, "out_per_1m": 7.5 }
+            }
+            """),
+
+        // Mistral-5-Flash (каталог OpenRouter: mistralai/mistral-5-flash, 17.12.2026), $0.084/$0.24 за миллион, контекст 1048576.
+        ("6f1a45e0-0d31-4c65-9a01-000000000148", "Mistral-5-Flash",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "mistral-5-flash",
+              "baseUrl": "https://api.mistral.ai/v1",
+              "secretRef": "mistral.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "mistral-5-flash",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 86 },
+                { "name": "code-review",         "score": 84 },
+                { "name": "code-debug",          "score": 84 },
+                { "name": "code-test",           "score": 82 },
+                { "name": "code-refactor",       "score": 84 },
+                { "name": "text-write",          "score": 84 },
+                { "name": "text-docs",           "score": 83 },
+                { "name": "text-edit",           "score": 83 },
+                { "name": "text-translate",      "score": 85 },
+                { "name": "text-summarize",      "score": 86 },
+                { "name": "analyze-requirements", "score": 84 },
+                { "name": "analyze-plan",        "score": 84 },
+                { "name": "analyze-data",        "score": 84 }
+              ],
+              "limits":  { "context": 1048576, "max_output": 262144 },
+              "cost":    { "in_per_1m": 0.084, "out_per_1m": 0.24 }
+            }
+            """),
+
+        // Mistral-5-Nano (каталог OpenRouter: mistralai/mistral-5-nano, 17.12.2026), $0.042/$0.12 за миллион, контекст 1048576.
+        ("6f1a45e0-0d31-4c65-9a01-000000000149", "Mistral-5-Nano",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "mistral-5-nano",
+              "baseUrl": "https://api.mistral.ai/v1",
+              "secretRef": "mistral.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "mistral-5-nano",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 80 },
+                { "name": "code-review",         "score": 78 },
+                { "name": "code-debug",          "score": 78 },
+                { "name": "code-test",           "score": 76 },
+                { "name": "code-refactor",       "score": 78 },
+                { "name": "text-write",          "score": 79 },
+                { "name": "text-docs",           "score": 78 },
+                { "name": "text-edit",           "score": 78 },
+                { "name": "text-translate",      "score": 80 },
+                { "name": "text-summarize",      "score": 82 },
+                { "name": "analyze-requirements", "score": 78 },
+                { "name": "analyze-plan",        "score": 78 },
+                { "name": "analyze-data",        "score": 78 }
+              ],
+              "limits":  { "context": 1048576, "max_output": 262144 },
+              "cost":    { "in_per_1m": 0.042, "out_per_1m": 0.12 }
+            }
+            """),
+
+        // Muse-Ember-1.1 (каталог OpenRouter: meta/muse-ember-1.1, 08.12.2026), $0.07/$0.35 за миллион, контекст 1048576.
+        ("6f1a45e0-0d31-4c65-9a01-000000000150", "Muse-Ember-1.1",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "meta/muse-ember-1.1",
+              "baseUrl": "https://openrouter.ai/api/v1",
+              "secretRef": "openrouter.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "meta/muse-ember-1.1",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "application/pdf", "audio/*", "video/*"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 85 },
+                { "name": "code-review",         "score": 83 },
+                { "name": "code-debug",          "score": 83 },
+                { "name": "code-test",           "score": 81 },
+                { "name": "code-refactor",       "score": 83 },
+                { "name": "text-write",          "score": 83 },
+                { "name": "text-docs",           "score": 82 },
+                { "name": "text-edit",           "score": 82 },
+                { "name": "text-translate",      "score": 83 },
+                { "name": "text-summarize",      "score": 86 },
+                { "name": "analyze-requirements", "score": 83 },
+                { "name": "analyze-plan",        "score": 83 },
+                { "name": "analyze-data",        "score": 83 }
+              ],
+              "limits":  { "context": 1048576, "max_output": 943718 },
+              "cost":    { "in_per_1m": 0.07, "out_per_1m": 0.35 }
+            }
+            """),
+        // ---------------------------------------------------------------------------------
+        // T-1054-S0 (актуализация 28.12.2026): записи …153–…157. Идентификаторы, цены и
+        // модальности сверены запросом к каталогу OpenRouter (без ключа). Суфлёр не нужен ни одной: все записи облачные, а
+        // управляющий json суфлёра читает только ComfyUiConnector.
+        // ---------------------------------------------------------------------------------
+
+        // Kimi-K3.2-Flash (каталог OpenRouter: moonshotai/kimi-k3.2-flash, 25.12.2026), $0.3/$1.2 за миллион, контекст 1048576.
+        ("6f1a45e0-0d31-4c65-9a01-000000000153", "Kimi-K3.2-Flash",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "kimi-k3.2-flash",
+              "baseUrl": "https://api.moonshot.ai/v1",
+              "secretRef": "moonshot.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "kimi-k3.2-flash",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "video/*"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 88 },
+                { "name": "code-review",         "score": 86 },
+                { "name": "code-debug",          "score": 86 },
+                { "name": "code-test",           "score": 84 },
+                { "name": "code-refactor",       "score": 86 },
+                { "name": "text-write",          "score": 85 },
+                { "name": "text-docs",           "score": 85 },
+                { "name": "text-edit",           "score": 84 },
+                { "name": "text-translate",      "score": 85 },
+                { "name": "text-summarize",      "score": 88 },
+                { "name": "analyze-requirements", "score": 86 },
+                { "name": "analyze-plan",        "score": 86 },
+                { "name": "analyze-data",        "score": 85 }
+              ],
+              "limits":  { "context": 1048576, "max_output": 943718 },
+              "cost":    { "in_per_1m": 0.3, "out_per_1m": 1.2 }
+            }
+            """),
+
+        // Hy4.1-Flash (каталог OpenRouter: tencent/hy4.1-flash, 24.12.2026), $0.035/$0.1405 за миллион, контекст 1048576.
+        ("6f1a45e0-0d31-4c65-9a01-000000000154", "Hy4.1-Flash",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "tencent/hy4.1-flash",
+              "baseUrl": "https://openrouter.ai/api/v1",
+              "secretRef": "openrouter.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "tencent/hy4.1-flash",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 82 },
+                { "name": "code-review",         "score": 80 },
+                { "name": "code-debug",          "score": 80 },
+                { "name": "code-test",           "score": 78 },
+                { "name": "code-refactor",       "score": 80 },
+                { "name": "text-write",          "score": 80 },
+                { "name": "text-docs",           "score": 79 },
+                { "name": "text-edit",           "score": 79 },
+                { "name": "text-translate",      "score": 82 },
+                { "name": "text-summarize",      "score": 83 },
+                { "name": "analyze-requirements", "score": 80 },
+                { "name": "analyze-plan",        "score": 80 },
+                { "name": "analyze-data",        "score": 79 }
+              ],
+              "limits":  { "context": 1048576, "max_output": 65536 },
+              "cost":    { "in_per_1m": 0.035, "out_per_1m": 0.1405 }
+            }
+            """),
+
+        // GLM-5.4 (каталог OpenRouter: z-ai/glm-5.4, 02.12.2026), $1.4/$4.4 за миллион, контекст 1048576.
+        ("6f1a45e0-0d31-4c65-9a01-000000000155", "GLM-5.4",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "glm-5.4",
+              "baseUrl": "https://api.z.ai/api/paas/v4",
+              "secretRef": "zai.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "glm-5.4",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "video/*"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 95 },
+                { "name": "code-review",         "score": 93 },
+                { "name": "code-debug",          "score": 93 },
+                { "name": "code-test",           "score": 91 },
+                { "name": "code-refactor",       "score": 93 },
+                { "name": "text-write",          "score": 87 },
+                { "name": "text-docs",           "score": 88 },
+                { "name": "text-edit",           "score": 86 },
+                { "name": "text-translate",      "score": 87 },
+                { "name": "text-summarize",      "score": 89 },
+                { "name": "analyze-requirements", "score": 91 },
+                { "name": "analyze-plan",        "score": 91 },
+                { "name": "analyze-data",        "score": 89 }
+              ],
+              "limits":  { "context": 1048576, "max_output": 131072 },
+              "cost":    { "in_per_1m": 1.4, "out_per_1m": 4.4 }
+            }
+            """),
+
+        // MiniMax-M4 (каталог OpenRouter: minimax/minimax-m4, 03.12.2026), $0.8/$3.1 за миллион, контекст 1000000.
+        ("6f1a45e0-0d31-4c65-9a01-000000000156", "MiniMax-M4",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "minimax-m4",
+              "baseUrl": "https://api.minimax.io/v1",
+              "secretRef": "minimax.apiKey",
+              "params": { "maxTokens": 32000 },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "minimax-m4",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code", "image/*", "video/*"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",          "score": 92 },
+                { "name": "code-review",         "score": 90 },
+                { "name": "code-debug",          "score": 90 },
+                { "name": "code-test",           "score": 88 },
+                { "name": "code-refactor",       "score": 90 },
+                { "name": "text-write",          "score": 88 },
+                { "name": "text-docs",           "score": 88 },
+                { "name": "text-edit",           "score": 87 },
+                { "name": "text-translate",      "score": 88 },
+                { "name": "text-summarize",      "score": 90 },
+                { "name": "analyze-requirements", "score": 90 },
+                { "name": "analyze-plan",        "score": 90 },
+                { "name": "analyze-data",        "score": 89 }
+              ],
+              "limits":  { "context": 1000000, "max_output": 524288 },
+              "cost":    { "in_per_1m": 0.8, "out_per_1m": 3.1 }
+            }
+            """),
+
+        // Seedance-2.6 (каталог fal.ai: bytedance/seedance-2.6/text-to-video, 18.12.2026), шлюз fal.ai.
+        ("6f1a45e0-0d31-4c65-9a01-000000000157", "Seedance-2.6",
+            """
+            {
+              "_seed": 22,
+              "provider": "fal-ai",
+              "model": "bytedance/seedance-2.6/text-to-video",
+              "baseUrl": "https://queue.fal.run",
+              "secretRef": "fal.apiKey",
+              "params": {
+                "timeoutMinutes": 60
+              },
+              "request": {
+                "prompt": "{prompt}",
+                "duration": "5",
+                "resolution": "720p",
+                "aspect_ratio": "16:9",
+                "generate_audio": true
+              },
+              "lora": {
+                "supported": false,
+                "reason": "provider"
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "bytedance/seedance-2.6/text-to-video",
+              "inputs":  ["text/plain"],
+              "outputs": ["video/mp4"],
+              "skills":  [
+                { "name": "video-generate", "score": 98 }
+              ],
+              "limits":  {},
+              "cost":    { "in_per_1m": 0.0, "out_per_1m": 0.0,
+                           "per_unit": 0.505, "unit": "second" }
+            }
+            """),
+
+        // Muse-Glimmer-1.5-30B-Local (Meta, 18.12.2026, apache-2.0, gated=false): размер файла снят
+        // у HuggingFace 28.12.2026 (?blobs=true). Только текстовые веса, без mmproj.
+        ("6f1a45e0-0d31-4c65-9a01-000000000158", "Muse-Glimmer-1.5-30B-Local",
+            """
+            {
+              "_seed": 22,
+              "provider": "openai-compatible",
+              "model": "muse-glimmer-1.5-30b",
+              "baseUrl": "http://localhost:8086/v1",
+              "secretRef": "",
+              "launchCommand": "",
+              "params": { "maxTokens": 32768 },
+              "install": {
+                "group": "Muse-Glimmer",
+                "packages": ["llama.cpp"],
+                "launchCommand": "\"{package:llama.cpp:llama-server.exe}\" -m \"{model:Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf}\" -ngl 99 -c 65536 --jinja --port 8086 --alias muse-glimmer-1.5-30b",
+                "files": [
+                  {
+                    "name": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+                    "url": "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/resolve/main/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+                    "size": 15686273120
+                  }
+                ]
+              },
+              "lora": {
+                "supported": true,
+                "engine": "llama-cpp",
+                "apply": {
+                  "kind": "launch-arg",
+                  "field": "--lora-scaled",
+                  "strength": 1.0,
+                  "dir": "loras",
+                  "maxCount": 1,
+                  "formats": [".gguf"]
+                },
+                "train": {
+                  "kind": "external",
+                  "docUrl": "https://github.com/ggml-org/llama.cpp/discussions/10123",
+                  "dataset": { "kind": "none" },
+                  "start": { "kind": "none" },
+                  "wait": { "kind": "none" },
+                  "result": {
+                    "kind": "file",
+                    "target": "loras/{object}.gguf"
+                  }
+                }
+              },
+              "refImage": {
+                "kind": "none"
+              }
+            }
+            """,
+            """
+            {
+              "_seed": 22,
+              "id": "muse-glimmer-1.5-30b",
+              "inputs":  ["text/markdown", "text/plain", "text/source-code"],
+              "outputs": ["text/markdown", "text/source-code"],
+              "skills":  [
+                { "name": "code-write",           "score": 82 },
+                { "name": "code-review",          "score": 80 },
+                { "name": "code-debug",           "score": 79 },
+                { "name": "code-test",            "score": 78 },
+                { "name": "code-refactor",        "score": 79 },
+                { "name": "text-write",           "score": 82 },
+                { "name": "text-docs",            "score": 81 },
+                { "name": "text-edit",            "score": 80 },
+                { "name": "text-translate",       "score": 82 },
+                { "name": "text-summarize",       "score": 84 },
+                { "name": "analyze-requirements", "score": 79 },
+                { "name": "analyze-plan",         "score": 78 },
+                { "name": "analyze-data",         "score": 77 }
+              ],
+              "limits":  { "context": 65536, "max_output": 32768 },
+              "cost":    { "in_per_1m": 0.0, "out_per_1m": 0.0 }
+            }
+            """),
         .. KandinskyLiteVariants(),
         .. Kandinsky6Variants(),
         .. AceStep15Variants(),
@@ -10462,6 +11137,9 @@ public sealed class AiModelService
         "6f1a45e0-0d31-4c65-9a01-000000000095",
         "6f1a45e0-0d31-4c65-9a01-000000000008",
         "6f1a45e0-0d31-4c65-9a01-000000000030",
+        // T-1054-S0: Ling-3.0-Flash — шлюз OpenRouter убрал идентификатор
+        // inclusionai/ling-3.0-flash (28.12.2026: в каталоге нет, эндпойнты отвечают 404)
+        "6f1a45e0-0d31-4c65-9a01-000000000025",
     };
 
     /// <summary>

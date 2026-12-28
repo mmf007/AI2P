@@ -3541,12 +3541,13 @@ public static class ApiEndpoints
         // бинарная отдача файла из dataDir — картинки и видео в описаниях .md (гл. 11);
         // range — перемотка видео; download=true — скачивание штатным загрузчиком браузера
         // (todo30; параметр разбирается через bool.TryParse — «1» не понимается, todo37_2)
-        api.MapGet("/files/raw", async (string path, bool? download) =>
+        api.MapGet("/files/raw", async (HttpResponse response, string path, bool? download) =>
         {
             if (!Files().IsInside(path))
             {
                 return Results.BadRequest();
             }
+            InlineFileName(response, path, download == true);
             var abs = Files().Abs(path);
             return File.Exists(abs)
                 ? Results.File(abs, ContentTypeOf(abs),
@@ -3573,6 +3574,7 @@ public static class ApiEndpoints
                     return Results.Redirect(full[..at] + "/" + FileLinks.ReaderRoute(projectId, path));
                 }
             }
+            InlineFileName(request.HttpContext.Response, path, download == true);
             var abs = ResolveProjectFile(Projects().Get(projectId), path);
             if (abs is not null && File.Exists(abs))
             {
@@ -5544,6 +5546,23 @@ public static class ApiEndpoints
         }
         var abs = ctx.Files.Abs(rel);
         return File.Exists(abs) ? abs : null;
+    }
+
+    /// <summary>Имя файла при ОТКРЫТИИ (T-1001-S0): без Content-Disposition браузер, не
+    /// умеющий показать файл, предлагает сохранить его под именем последнего сегмента
+    /// адреса — «raw» или «project». Заголовок «inline; filename=…» файл по-прежнему
+    /// открывает, а в окне сохранения даёт настоящее имя. При download=true заголовок
+    /// «attachment» ставит сам Results.File/Stream.</summary>
+    internal static void InlineFileName(HttpResponse response, string path, bool download)
+    {
+        var name = Path.GetFileName(path.Replace('\\', '/'));
+        if (download || name.Length == 0)
+        {
+            return;
+        }
+        var cd = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue("inline");
+        cd.SetHttpFileName(name);
+        response.Headers.ContentDisposition = cd.ToString();
     }
 
     /// <summary>Запрос — переход браузера на страницу (адресная строка, клик по ссылке, новая

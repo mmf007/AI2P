@@ -1,5 +1,5 @@
 {
-  "seedVersion": 35,
+  "seedVersion": 36,
   "actions": [
     {
       "id": "ac710000-0000-4000-9000-000000000001",
@@ -453,6 +453,14 @@
       "title": "Post to own Telegram channel",
       "hint": "The agent posts to the project's OWN Telegram channel through a bot (Bot API sendMessage / sendPhoto, HTML markup). The channel must be in the allow list in the server's config.json (plugins[\"telegram.channel\"].channels), the bot token lives in secrets/plugin.telegram.channel.token.json; a human adds the bot as a channel admin. Third-party topic chats stay with humans. CLI agent: \"ai2p call telegram_channel_post\". A deny/confirm rule on this code or a \"plugins and MCP\" rule on telegram.channel closes it (T-827-S0).",
       "prompt": "Publish a post to the project's own Telegram channel. Parameters: channel — a channel from the allow list (@name or numeric id); path — the text file path from the project root, text in Telegram HTML markup (<b>, <i>, <a href>, <code>, <pre>; line breaks as is, no <br> or <p>); image — optional image from the project folder (.jpg/.png/.webp/.gif). Without an image the text is up to 4096 characters, with an image the caption is up to 1024. The answer is the message link t.me/<channel>/<id>. Publish only when the task explicitly says so; never write to third-party chats or groups."
+    },
+    {
+      "id": "ac710000-0000-4000-9000-000000000058",
+      "code": "AI2P.System.Load",
+      "tool": "get_machine_load",
+      "title": "Computer load",
+      "hint": "The agent reads the current load of the server's computer (T-999-S0): CPU, used and free memory, commit limit, page file size and usage, GPU load by engine (3D, Cuda, Copy, VideoDecode, VideoEncode, Compute…) and video memory (dedicated and shared; for NVIDIA also total/used/free, temperature and power via nvidia-smi). Read only. CLI agent: the «ai2p load» command. A deny/confirm security rule on this code closes the capability.",
+      "prompt": "Get the current load of the computer the server runs on: CPU (%), memory (total/used/free, MB), commit limit, page files (size/used/free), GPUs — load by engine (3D, Cuda, Copy, VideoDecode, VideoEncode…) and video memory (dedicatedUsedMb/sharedUsedMb; for NVIDIA the nvidia block: memoryTotalMb/UsedMb/FreeMb, temperature, power). The answer is JSON. Parameter sampleMs — sampling interval for percentages in ms (200–5000, default 1000). Use it before heavy work (training, generation, builds) to decide whether resources are enough."
     }
   ]
 }
