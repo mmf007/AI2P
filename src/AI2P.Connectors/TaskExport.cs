@@ -292,7 +292,7 @@ public sealed partial class TrelloImporter
                     throw new InvalidOperationException(Loc.T("msg.taskExport.10", boardWanted,
                         names.Length > 0 ? names : "—"));
                 }
-                (boardId, boardName) = (hit.Id, hit.Name);
+                (boardId, boardName) = (hit.Id, hit.Name ?? "");
             }
 
             var listWanted = TaskExport.Param(source.ParamsJson, TaskExport.TrelloList);
